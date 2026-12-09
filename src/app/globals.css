@@ -1,8 +1,74 @@
 @import "tailwindcss";
 
+/*
+ * Blue Tent theme — warm, soft, tonal (inspired by Material 3 Expressive, not a copy).
+ * - Neutrals are warm "paper" tones instead of cold greys; the `slate` scale is remapped so older
+ *   screens pick up the warm tones too.
+ * - Store = Blue Tent blue (dusty denim), Grab = sage green. Each has a strong tone for bars/buttons,
+ *   a soft "container" tone for chips/highlights and an "ink" tone for text on the container.
+ * - Edges come from light tonal steps (canvas → card → sunken), never hard dark lines.
+ */
 @theme inline {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@theme {
+  /* Surfaces */
+  --color-canvas: #f5f1ea;
+  --color-card: #fffdf9;
+  --color-sunken: #eee8de;
+  --color-line: #e7e0d5;
+  --color-ink: #2e2b27;
+  --color-muted: #777066;
+
+  /* Store / brand blue */
+  --color-store: #4672a6;
+  --color-store-strong: #3a6194;
+  --color-store-soft: #dde7f3;
+  --color-store-ink: #1f3a5c;
+
+  /* Grab sage green */
+  --color-grab: #557e59;
+  --color-grab-strong: #476c4b;
+  --color-grab-soft: #dfeadb;
+  --color-grab-ink: #2a4630;
+
+  /* Chart marks (validated: CVD/normal-vision separation, contrast on the card surface) */
+  --color-chart-store: #3a6db5;
+  --color-chart-grab: #7a9e4f;
+
+  /* Status */
+  --color-danger: #b5483d;
+  --color-danger-soft: #f8e4df;
+  --color-warn: #b07a1f;
+  --color-warn-soft: #f6ebd3;
+  --color-ok: #4f7f55;
+  --color-ok-soft: #e1ecdc;
+
+  /* Warm neutrals in place of the cold slate scale */
+  --color-slate-50: #faf7f2;
+  --color-slate-100: #f1ece4;
+  --color-slate-200: #e5ded3;
+  --color-slate-300: #d3cabd;
+  --color-slate-400: #ada394;
+  --color-slate-500: #857b6e;
+  --color-slate-600: #685f54;
+  --color-slate-700: #514940;
+  --color-slate-800: #3a342e;
+  --color-slate-900: #2e2b27;
+
+  --radius-4xl: 2rem;
+}
+
+@layer base {
+  /* Tailwind v4 borders default to the text colour (hard dark lines); use a soft warm line instead. */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-line);
+  }
 }
 
 html,
@@ -12,8 +78,22 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+body {
+  font-variant-numeric: tabular-nums;
+}
+
 button {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Soft, short "press" feedback for touch targets */
+.press {
+  transition:
+    transform 120ms ease,
+    background-color 160ms ease;
+}
+.press:active {
+  transform: scale(0.97);
 }

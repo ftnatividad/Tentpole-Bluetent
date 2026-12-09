@@ -49,26 +49,25 @@ export function LoginForm({ next }: { next: string }) {
         aria-label="Passcode"
         value={code}
         onChange={(e) => setCode(e.target.value.slice(0, 32))}
-        className="mb-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-3xl tracking-[0.5em]"
+        className="mb-4 h-16 w-full rounded-full bg-white/10 px-6 text-center text-3xl tracking-[0.5em] text-white outline-none focus:bg-white/15"
       />
-      <div className="mb-3 grid grid-cols-3 gap-2">
+      <div className="mb-4 grid grid-cols-3 gap-3">
         {KEYS.map((k) => (
           <button
             key={k}
             type="button"
             onClick={() => press(k)}
-            className="h-16 rounded-xl bg-slate-100 text-2xl font-semibold active:bg-slate-300"
+            aria-label={k === "clear" ? "Clear" : k === "back" ? "Delete" : k}
+            className={`press mx-auto flex h-16 w-16 items-center justify-center rounded-full text-2xl font-semibold active:bg-white/25 ${
+              k === "clear" || k === "back" ? "text-white/70" : "bg-white/10"
+            }`}
           >
             {k === "clear" ? "C" : k === "back" ? "⌫" : k}
           </button>
         ))}
       </div>
-      {error && <p className="mb-3 text-center text-red-600">{error}</p>}
-      <button
-        type="submit"
-        disabled={busy || !code}
-        className="h-16 w-full rounded-xl bg-blue-900 text-xl font-bold text-white disabled:opacity-40"
-      >
+      {error && <p className="mb-3 text-center text-[#f2a99f]">{error}</p>}
+      <button type="submit" disabled={busy || !code} className="press h-16 w-full rounded-full bg-[#4795f0] text-xl font-bold text-white disabled:opacity-30">
         {busy ? "Checking…" : "Unlock"}
       </button>
     </form>

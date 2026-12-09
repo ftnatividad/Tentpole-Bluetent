@@ -30,24 +30,30 @@ export const CATEGORIES = [
   { id: "add-ons", name: "Add-ons", sortOrder: 4 },
 ] as const;
 
-const BEVERAGES: [string, string][] = [
-  ["BV001", "Strawberry Shake"],
-  ["BV002", "Strawberry Smoothie"],
-  ["BV003", "Mango Shake"],
-  ["BV004", "Mango Smoothie"],
-  ["BV005", "Banana Shake"],
-  ["BV006", "Banana Smoothie"],
-  ["BV007", "Melon Shake"],
-  ["BV008", "Melon Smoothie"],
-  ["BV009", "Avocado Shake"],
-  ["BV010", "Avocado Smoothie"],
-  ["BV011", "Guyabano Shake"],
-  ["BV012", "Guyabano Smoothie"],
-  ["BV013", "Vietnamese Iced Coffee"],
-  ["BV014", "Iced Spanish Latte"],
-  ["BV015", "16oz Americano"],
-  ["BV016", "8oz Americano"],
+/**
+ * Products added after the source data was exported (owner, 2026-12): not in product_mapping_and_prices.csv,
+ * so their hand-set prices live here. grabPesos null = Store-only (hidden in Grab mode) until the owner sets one.
+ * The same rows are applied to an existing database by db/migrations/0001_beverage_option_groups.sql.
+ */
+export const EXTRA_PRODUCTS: { productId: string; displayName: string; storePesos: number; grabPesos: number | null }[] = [
+  { productId: "BV017", displayName: "Lemon and Mint Smoothie", storePesos: 70, grabPesos: 90 },
+  { productId: "BV018", displayName: "Strawberry Lemon Mint Smoothie", storePesos: 70, grabPesos: 90 },
+  { productId: "BV019", displayName: "Mango Lemon Mint Smoothie", storePesos: 70, grabPesos: 90 },
+  { productId: "BV020", displayName: "Mocha Latte", storePesos: 100, grabPesos: null },
+  { productId: "BV021", displayName: "Choco Banana", storePesos: 120, grabPesos: null },
+  { productId: "BV022", displayName: "Banana Frappe", storePesos: 120, grabPesos: null },
+  { productId: "BV023", displayName: "Avocado Frappe", storePesos: 120, grabPesos: null },
 ];
+
+/** Owner renames (2026-12) over the CSV's "Standard Product" names. */
+export const DISPLAY_NAMES: Record<string, string> = {
+  BB005: "Chick n' Mac",
+  BB006: "Double Chick n' Mac",
+  BB007: "Chick n' Fries",
+  BB008: "Double Chick n' Fries",
+};
+
+const FLAVOURS = ["Strawberry", "Mango", "Banana", "Melon", "Avocado", "Guyabano"];
 
 export const MENU: MenuItemDef[] = [
   // Patty-only family
@@ -76,7 +82,7 @@ export const MENU: MenuItemDef[] = [
   },
   {
     id: "chicken-mac",
-    name: "Chicken Mac",
+    name: "Chick n' Mac",
     category: "bites",
     active: true,
     variants: [
@@ -86,7 +92,7 @@ export const MENU: MenuItemDef[] = [
   },
   {
     id: "chicken-fries",
-    name: "Chicken Fries",
+    name: "Chick n' Fries",
     category: "bites",
     active: true,
     variants: [
@@ -95,15 +101,42 @@ export const MENU: MenuItemDef[] = [
     ],
   },
   { id: "chicken-sandwich", name: "Chicken Sandwich", category: "bites", active: true, variants: [{ productId: "BB009", option: null }] },
-  ...BEVERAGES.map(
-    ([productId, name]): MenuItemDef => ({
-      id: productId.toLowerCase() + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      name,
-      category: "beverages",
-      active: true,
-      variants: [{ productId, option: null }],
-    }),
-  ),
+  // Beverages: one tile per drink type, flavours/drinks as options (owner, 2026-12). Same price per type.
+  {
+    id: "shake",
+    name: "Shake",
+    category: "beverages",
+    active: true,
+    variants: FLAVOURS.map((option, i) => ({ productId: `BV${String(1 + i * 2).padStart(3, "0")}`, option })),
+  },
+  {
+    id: "smoothie",
+    name: "Smoothie",
+    category: "beverages",
+    active: true,
+    variants: [
+      ...FLAVOURS.map((option, i) => ({ productId: `BV${String(2 + i * 2).padStart(3, "0")}`, option })),
+      { productId: "BV017", option: "Lemon and Mint" },
+      { productId: "BV018", option: "Strawberry Lemon Mint" },
+      { productId: "BV019", option: "Mango Lemon Mint" },
+    ],
+  },
+  {
+    id: "coffee",
+    name: "Coffee",
+    category: "beverages",
+    active: true,
+    variants: [
+      { productId: "BV013", option: "Vietnamese Iced Coffee" },
+      { productId: "BV014", option: "Iced Spanish Latte" },
+      { productId: "BV015", option: "16oz Americano" },
+      { productId: "BV016", option: "8oz Americano" },
+      { productId: "BV020", option: "Mocha Latte" },
+      { productId: "BV021", option: "Choco Banana" },
+      { productId: "BV022", option: "Banana Frappe" },
+      { productId: "BV023", option: "Avocado Frappe" },
+    ],
+  },
 ];
 
 /** BOM / recipe component names that differ from the product master's generic ingredient names. */

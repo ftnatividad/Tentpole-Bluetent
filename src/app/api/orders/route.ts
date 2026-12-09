@@ -1,16 +1,23 @@
 import { businessDateOf, parseIsoDate } from "@/lib/business-date";
 import { HttpError, handler } from "@/server/http";
-import { createOrder, createOrderSchema, ordersForDate } from "@/server/orders";
+import { createOrder, createOrderSchema, ordersForRange } from "@/server/orders";
 
-/** Orders + end-of-day summary for ?date=YYYY-MM-DD (default: today in Manila). */
+/**
+ * Transactions for a business-date range: ?from=YYYY-MM-DD&to=YYYY-MM-DD (max 31 days), or ?date= for one day
+ * (default: today in Manila). One day includes the order list; longer ranges return totals per day.
+ */
 export const GET = handler("staff", null, async (_body, req) => {
-  const date = new URL(req.url).searchParams.get("date") ?? businessDateOf(new Date());
+  const sp = new URL(req.url).searchParams;
+  const date = sp.get("date") ?? businessDateOf(new Date());
+  const from = sp.get("from") ?? date;
+  const to = sp.get("to") ?? from;
   try {
-    parseIsoDate(date);
+    parseIsoDate(from);
+    parseIsoDate(to);
   } catch {
     throw new HttpError(400, "Invalid date");
   }
-  return ordersForDate(date);
+  return ordersForRange(from, to);
 });
 
 /** Save an order (idempotent on id) and queue its receipt. */

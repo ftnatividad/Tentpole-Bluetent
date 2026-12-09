@@ -2,7 +2,7 @@
  * Converts assets/logo/receipt logo.png into:
  *  - src/lib/receipt/logo.generated.ts : 1-bit raster for ESC/POS (GS v 0), 384 dots wide (58 mm printer)
  *  - public/receipt-logo.png           : the exact 1-bit image that prints (used by the on-screen preview)
- *  - public/icons/icon-192.png, icon-512.png, apple-touch-icon.png : PWA icons
+ * (Home-screen / PWA icons come from scripts/brand-assets.ts.)
  * Run: npm run logo:build   (re-run whenever the logo file changes; outputs are committed)
  */
 import fs from "node:fs";
@@ -108,10 +108,4 @@ export const RECEIPT_LOGO = {
 `;
 fs.writeFileSync(path.join(ROOT, "src", "lib", "receipt", "logo.generated.ts"), out);
 writePng(path.join(ROOT, "public", "receipt-logo.png"), printable, true);
-
-for (const [name, size] of [["icon-192.png", 192], ["icon-512.png", 512], ["apple-touch-icon.png", 180]] as const) {
-  const inner = Math.round(size * 0.86);
-  const ih = Math.round((cropped.h * inner) / cropped.w);
-  writePng(path.join(ROOT, "public", "icons", name), centeredOnCanvas(resize(cropped, inner, ih), size, size), false);
-}
-console.log(`Receipt logo: ${PRINTER_DOTS}x${printable.h} dots (${bytes.length} bytes). Icons written.`);
+console.log(`Receipt logo: ${PRINTER_DOTS}x${printable.h} dots (${bytes.length} bytes). (Screen icons: npm run brand:build)`);

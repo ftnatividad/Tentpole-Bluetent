@@ -40,6 +40,34 @@ export function addDays(iso: string, days: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
+/** Monday of the (Monday–Sunday) week containing the date. */
+export function weekStart(iso: string): string {
+  return addDays(iso, -((dayOfWeek(iso) + 6) % 7));
+}
+
+/** First and last calendar date of the month containing the date. */
+export function monthRange(iso: string): { from: string; to: string } {
+  const { y, m } = parseIsoDate(iso);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const mm = String(m).padStart(2, "0");
+  return { from: `${y}-${mm}-01`, to: `${y}-${mm}-${String(last).padStart(2, "0")}` };
+}
+
+/** Same day-of-month shifted by whole months (clamped to the month's last day), e.g. for month paging. */
+export function addMonths(iso: string, months: number): string {
+  const { y, m, d } = parseIsoDate(iso);
+  const first = new Date(Date.UTC(y, m - 1 + months, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last))).toISOString().slice(0, 10);
+}
+
+/** Every calendar date from..to inclusive. */
+export function datesBetween(from: string, to: string): string[] {
+  const out: string[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
 /** The UTC instant of 00:00 Manila time on the given calendar date. */
 export function manilaMidnightUtc(iso: string): Date {
   const { y, m, d } = parseIsoDate(iso);

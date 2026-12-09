@@ -21,6 +21,7 @@ The browser NEVER talks to the database directly; all DB access is server-side (
 ## Non-negotiables
 - Tablet-first (iPad Air 3, Safari), big touch targets, works on iPhones. Fast order entry is the #1 priority.
 - Printing always goes through the print_job queue (see DECISIONS.md §1a). Never assume the browser can talk to the printer.
+- UI theme: warm tonal surfaces (`canvas`/`card`/`sunken`), Store = `store` blue, Grab = `grab` sage (tokens in `src/app/globals.css`). Soft tonal edges, no hard dark borders.
 - Add-ons (extra cheese etc.) are separate fixed-price products. No discounts, no free items, no payment-method field.
 - Grab and Store prices are independent, hand-set numbers. Never compute one from the other in code.
 - Money: integer centavos in the DB (or numeric(12,2)); never floats. Round only at display.
@@ -44,13 +45,14 @@ Repo root = this folder (`bluetent/`). Node 22+ (installed: Node 26 LTS). Next.j
 - `npm run db:migrate` — apply migrations to `DATABASE_URL` (use the Supabase session-pooler/direct URI)
 - `npm run db:seed -- --dry-run` — build the seed from /data + workbook and write `docs/SEED_REPORT.md` (no DB)
 - `npm run db:seed` — load it into the DB (idempotent; never overwrites existing rows; logs to `import_log`)
-- `npm run logo:build` — regenerate receipt logo raster + PWA icons from `assets/logo/receipt logo.png`
+- `npm run logo:build` — regenerate the receipt logo raster from `assets/logo/receipt logo.png`
+- `npm run brand:build` — regenerate the passcode-screen banner, home logo and home-screen/PWA icons from `assets/logo/`
 
 ## Code map
 - `src/lib/` pure logic (money, pricing, cart, pos-menu, orders/day summary, business dates, settlement, receipt layout/ESC-POS) — unit-tested
 - `src/lib/print/printer-store.ts` the one printer connection per tab (shared by POS, Orders, Printer pages) + agent loop
 - `src/server/` server-only: `db/` (Drizzle schema + lazy client), `auth/`, `menu.ts` (menu + price book), `orders.ts` (create/void/reprint/day), `print/queue.ts`, `http.ts` (route wrapper; throw `HttpError` from `errors.ts` for staff-visible errors)
-- `src/app/` pages (`/pos`, `/orders`, `/print-agent`, `/admin`) + route handlers (`/api/menu`, `/api/orders`, `/api/orders/void|reprint`, `/api/print-jobs/*`); `src/proxy.ts` is the passcode gate (admin-only: `/admin`, `/api/admin`)
+- `src/app/` pages (`/pos`, `/orders` = "Transactions" day/week/month, `/print-agent`, `/admin`; shared `HomeButton`, `PrinterBadge` in `src/components/`; theme tokens in `globals.css`) + route handlers (`/api/menu`, `/api/orders`, `/api/orders/void|reprint`, `/api/print-jobs/*`); `src/proxy.ts` is the passcode gate (admin-only: `/admin`, `/api/admin`)
 - `scripts/seed/` seed (pure `build.ts` → `write.ts`); `scripts/logo-to-raster.ts`
 
 ## Working agreements

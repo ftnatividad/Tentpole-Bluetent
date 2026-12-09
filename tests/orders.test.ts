@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { manilaClock, manilaInstant } from "@/lib/business-date";
+import { addMonths, datesBetween, manilaClock, manilaInstant, monthRange, weekStart } from "@/lib/business-date";
 import { addToCart, cartItemCount, MAX_LINE_QTY, mergeLines, setLineQty } from "@/lib/cart";
-import { orderReceipt, summarizeDay, type OrderView } from "@/lib/orders";
+import { afterGrabCommission, dailyTotals, orderReceipt, summarizeDay, type OrderView } from "@/lib/orders";
 import { menuPriceBook, priceRange, type PosMenu } from "@/lib/pos-menu";
 import { priceCart } from "@/lib/pricing";
 import { layoutReceipt } from "@/lib/receipt/layout32";
@@ -159,5 +159,42 @@ describe("orderReceipt", () => {
     const texts = layoutReceipt(m).flatMap((b) => (b.kind === "text" ? [b.text] : []));
     expect(texts).toContain("GF-305");
     expect(texts.some((t) => t.includes("REPRINT"))).toBe(true);
+  });
+});
+
+describe("transactions periods", () => {
+  it("weeks run Monday to Sunday", () => {
+    expect(weekStart("2026-12-10")).toBe("2026-12-07"); // Thu -> Mon
+    expect(weekStart("2026-12-07")).toBe("2026-12-07");
+    expect(weekStart("2026-12-13")).toBe("2026-12-07"); // Sun belongs to the week before
+    expect(weekStart("2027-01-01")).toBe("2026-12-28"); // across a year end
+  });
+  it("month ranges and paging", () => {
+    expect(monthRange("2026-02-14")).toEqual({ from: "2026-02-01", to: "2026-02-28" });
+    expect(monthRange("2028-02-03").to).toBe("2028-02-29");
+    expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
+    expect(addMonths("2026-01-15", -1)).toBe("2025-12-15");
+    expect(datesBetween("2026-12-30", "2027-01-02")).toEqual(["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]);
+  });
+});
+
+describe("Grab commission (display only)", () => {
+  it("shows Grab sales minus 23%, rounded to the centavo", () => {
+    expect(afterGrabCommission(100_000)).toBe(77_000);
+    expect(afterGrabCommission(25_000)).toBe(19_250);
+    expect(afterGrabCommission(12_345)).toBe(9_506); // 9505.65
+    expect(afterGrabCommission(0)).toBe(0);
+  });
+  it("daily totals include empty days and skip voided orders", () => {
+    const o = (date: string, channel: "store" | "grab", cents: number, status: "placed" | "voided" = "placed") =>
+      ({ businessDate: date, channel, subtotalCents: cents, status }) as OrderView;
+    const days = dailyTotals(
+      [o("2026-12-07", "store", 10_000), o("2026-12-07", "grab", 25_000), o("2026-12-08", "store", 5_000, "voided")],
+      ["2026-12-07", "2026-12-08"],
+    );
+    expect(days).toEqual([
+      { date: "2026-12-07", orders: 2, salesCents: 35_000, storeCents: 10_000, grabCents: 25_000 },
+      { date: "2026-12-08", orders: 0, salesCents: 0, storeCents: 0, grabCents: 0 },
+    ]);
   });
 });

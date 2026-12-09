@@ -24,6 +24,8 @@ Order is chosen so the POS is usable as early as possible (the old POS, Kyte, no
 - [x] Orders screen: list per day, reprint (marked REPRINT), void with reason
 - [x] End-of-day summary (total sales, order count, average, by channel incl. Grab net, voided count, items sold)
 - [x] Tests for cart, pricing/channel, day summary, receipt; order service checked against the dev DB in a rolled-back transaction
+- [x] Owner UI review (2026-12): warm/pastel theme, picker stays open for repeat taps, Transactions screen (day/week/month, Grab shown after 23% commission), beverage option groups + 7 new drinks, Chick n' renames, passcode banner + home-screen icon
+- [ ] **Owner:** Grab prices for Mocha Latte, Choco Banana, Banana Frappe, Avocado Frappe (Store-only until then)
 - [ ] **Owner:** run the Phase 1 checks in docs/PRINTER_TEST.md ("Phase 1 field test") on the iPad + iPhone, then use it during real service
 
 ## Phase 2 — Admin: management edits their own data

@@ -16,7 +16,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed/index.ts",
-    "logo:build": "tsx scripts/logo-to-raster.ts"
+    "logo:build": "tsx scripts/logo-to-raster.ts",
+    "brand:build": "tsx scripts/brand-assets.ts"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",

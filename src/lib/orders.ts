@@ -48,6 +48,38 @@ export function orderReceipt(o: OrderView, settings: { header: string[]; footer:
   };
 }
 
+/**
+ * Display-only Grab commission for the Transactions screen (owner, 2026-12): Grab sales are shown minus 23%
+ * so the figure is roughly what reaches the business. Never stored; orders keep their menu prices.
+ */
+export const GRAB_COMMISSION_PCT = 23;
+
+export function afterGrabCommission(grabSalesCents: Cents): Cents {
+  return Math.round((grabSalesCents * (100 - GRAB_COMMISSION_PCT)) / 100);
+}
+
+export interface DayTotals {
+  date: string;
+  orders: number;
+  salesCents: Cents;
+  storeCents: Cents;
+  grabCents: Cents;
+}
+
+/** Per-day totals (placed orders only) for every date from..to, including days with no sales. */
+export function dailyTotals(orders: readonly OrderView[], dates: readonly string[]): DayTotals[] {
+  const byDate = new Map(dates.map((date) => [date, { date, orders: 0, salesCents: 0, storeCents: 0, grabCents: 0 }]));
+  for (const o of orders) {
+    const t = byDate.get(o.businessDate);
+    if (!t || o.status !== "placed") continue;
+    t.orders += 1;
+    t.salesCents += o.subtotalCents;
+    if (o.channel === "grab") t.grabCents += o.subtotalCents;
+    else t.storeCents += o.subtotalCents;
+  }
+  return [...byDate.values()];
+}
+
 export interface ChannelTotals {
   orders: number;
   salesCents: Cents;

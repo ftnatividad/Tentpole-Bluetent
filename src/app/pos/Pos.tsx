@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { HomeButton } from "@/components/HomeButton";
 import { KeepAwake } from "@/components/KeepAwake";
 import { PrinterBadge } from "@/components/PrinterBadge";
 import { addToCart, cartItemCount, setLineQty, type CartLine } from "@/lib/cart";
@@ -154,23 +155,33 @@ export function Pos() {
     }
   }
 
-  const bar = grab ? "bg-green-700" : "bg-blue-900";
+  const tone = grab
+    ? { bar: "bg-grab", soft: "bg-grab-soft text-grab-ink", ring: "ring-grab" }
+    : { bar: "bg-store", soft: "bg-store-soft text-store-ink", ring: "ring-store" };
+  const bar = tone.bar;
+  const qtyOf = (variantId: string) => draft.lines.find((l) => l.variantId === variantId)?.qty ?? 0;
+  const changeQty = (variantId: string, delta: number) =>
+    update((d) => ({
+      ...d,
+      lines: delta > 0 ? addToCart(d.lines, variantId, delta) : setLineQty(d.lines, variantId, (d.lines.find((l) => l.variantId === variantId)?.qty ?? 0) + delta),
+    }));
+  const pickerCount = picker ? picker.variants.reduce((n, v) => n + qtyOf(v.id), 0) : 0;
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       {/* Top bar: colour shows the channel at a glance */}
-      <header className={`${bar} flex items-center gap-2 px-3 py-2 text-white transition-colors`}>
-        <Link href="/" className="rounded-lg px-2 py-2 text-lg" aria-label="Home">
-          ⌂
-        </Link>
-        <div className="flex rounded-xl bg-white/15 p-1" role="radiogroup" aria-label="Channel">
+      <header className={`${bar} flex items-center gap-3 px-3 py-2 text-white transition-colors duration-300`}>
+        <HomeButton tone="onColor" />
+        <div className="flex rounded-full bg-white/20 p-1" role="radiogroup" aria-label="Channel">
           {(["store", "grab"] as const).map((c) => (
             <button
               key={c}
               role="radio"
               aria-checked={draft.channel === c}
               onClick={() => update((d) => ({ ...d, channel: c }))}
-              className={`h-12 min-w-24 rounded-lg px-4 text-lg font-bold ${draft.channel === c ? "bg-white text-slate-900" : "text-white"}`}
+              className={`h-12 min-w-24 rounded-full px-5 text-lg font-bold transition-colors ${
+                draft.channel === c ? (c === "grab" ? "bg-card text-grab-ink" : "bg-card text-store-ink") : "text-white"
+              }`}
             >
               {c === "store" ? "Store" : "Grab"}
             </button>
@@ -178,24 +189,24 @@ export function Pos() {
         </div>
         <div className="flex-1" />
         <PrinterBadge />
-        <Link href="/orders" className="rounded-lg bg-white/15 px-3 py-3 font-semibold">
-          Orders
+        <Link href="/orders" className="press flex h-12 items-center rounded-full bg-white/20 px-4 font-semibold">
+          Transactions
         </Link>
       </header>
 
       <div className="flex min-h-0 flex-1">
         {/* Menu */}
         <main className="flex min-w-0 flex-1 flex-col">
-          {menuError && <p className="m-3 rounded-lg bg-red-50 p-3 text-red-700">{menuError}</p>}
-          {!menu && !menuError && <p className="m-6 text-slate-500">Loading menu…</p>}
+          {menuError && <p className="m-3 rounded-2xl bg-danger-soft p-4 text-danger">{menuError}</p>}
+          {!menu && !menuError && <p className="m-6 text-muted">Loading menu…</p>}
           {menu && (
             <>
-              <nav className="flex gap-2 overflow-x-auto border-b bg-white px-3 py-2">
+              <nav className="flex gap-2 overflow-x-auto px-3 pt-3 pb-1">
                 {menu.categories.map((c) => (
                   <button
                     key={c.id}
                     onClick={() => setCat(c.id)}
-                    className={`h-12 shrink-0 rounded-xl px-5 text-lg font-semibold ${activeCat?.id === c.id ? "bg-slate-900 text-white" : "bg-slate-100"}`}
+                    className={`press h-12 shrink-0 rounded-full px-6 text-lg font-semibold ${activeCat?.id === c.id ? tone.soft : "bg-sunken text-slate-700"}`}
                   >
                     {c.name}
                   </button>
@@ -204,21 +215,21 @@ export function Pos() {
               <div className="grid flex-1 auto-rows-min grid-cols-2 gap-3 overflow-y-auto p-3 pb-24 sm:grid-cols-3 xl:grid-cols-4 md:pb-3">
                 {activeCat?.items.map((item) => {
                   const range = priceRange(item, draft.channel);
-                  const inCart = draft.lines.filter((l) => item.variants.some((v) => v.id === l.variantId)).reduce((n, l) => n + l.qty, 0);
+                  const inCart = item.variants.reduce((n, v) => n + qtyOf(v.id), 0);
                   return (
                     <button
                       key={item.id}
                       onClick={() => tapItem(item)}
                       disabled={!range}
-                      className="relative flex min-h-28 flex-col justify-between rounded-2xl bg-white p-3 text-left shadow active:scale-[0.98] active:bg-slate-100 disabled:opacity-40"
+                      className={`press relative flex min-h-28 flex-col justify-between rounded-3xl bg-card p-4 text-left active:bg-sunken disabled:opacity-40 ${inCart ? `ring-2 ${tone.ring}` : ""}`}
                     >
-                      <span className="text-lg font-bold leading-tight">{item.name}</span>
-                      <span className="text-slate-600">
+                      <span className="pr-8 text-lg font-bold leading-tight">{item.name}</span>
+                      <span className="text-muted">
                         {range ? (range.min === range.max ? formatPHP(range.min) : `${formatPHP(range.min)} – ${formatPHP(range.max)}`) : "Not on Grab"}
                         {item.variants.length > 1 && <span className="text-slate-400"> · {item.variants.length} options</span>}
                       </span>
                       {inCart > 0 && (
-                        <span className={`${bar} absolute right-2 top-2 flex h-8 min-w-8 items-center justify-center rounded-full px-2 font-bold text-white`}>{inCart}</span>
+                        <span className={`${bar} absolute right-3 top-3 flex h-8 min-w-8 items-center justify-center rounded-full px-2 font-bold text-white`}>{inCart}</span>
                       )}
                     </button>
                   );
@@ -229,31 +240,31 @@ export function Pos() {
         </main>
 
         {/* Cart: side panel on iPad, full screen sheet on iPhone */}
-        <aside className={`${cartOpen ? "fixed inset-0 z-30 flex" : "hidden"} w-full flex-col bg-white md:static md:z-auto md:flex md:w-[370px] md:border-l`}>
-          <div className="flex items-center justify-between border-b px-4 py-3">
+        <aside className={`${cartOpen ? "fixed inset-0 z-30 flex" : "hidden"} w-full flex-col bg-card md:static md:z-auto md:my-3 md:mr-3 md:flex md:w-[370px] md:rounded-4xl`}>
+          <div className="flex items-center justify-between px-5 pt-4 pb-2">
             <h2 className="text-xl font-bold">
-              {grab ? "Grab order" : "Store order"} {count > 0 && <span className="text-slate-500">· {count}</span>}
+              {grab ? "Grab order" : "Store order"} {count > 0 && <span className="text-muted">· {count}</span>}
             </h2>
             <div className="flex gap-2">
               {draft.lines.length > 0 && (
-                <button onClick={clearCart} className="rounded-lg px-3 py-2 text-red-700">
+                <button onClick={clearCart} className="press rounded-full px-4 py-2 font-semibold text-danger active:bg-danger-soft">
                   Clear
                 </button>
               )}
-              <button onClick={() => setCartOpen(false)} className="rounded-lg bg-slate-100 px-3 py-2 md:hidden">
+              <button onClick={() => setCartOpen(false)} className="press rounded-full bg-sunken px-4 py-2 md:hidden">
                 Menu
               </button>
             </div>
           </div>
 
           {notice && (
-            <p className={`mx-3 mt-3 rounded-lg p-3 font-semibold ${notice.kind === "ok" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{notice.text}</p>
+            <p className={`mx-3 mt-1 rounded-2xl p-3 font-semibold ${notice.kind === "ok" ? "bg-ok-soft text-grab-ink" : "bg-danger-soft text-danger"}`}>{notice.text}</p>
           )}
 
           {grab && (
-            <label className="mx-3 mt-3 block rounded-xl border-2 border-green-700 p-3">
-              <span className="text-sm font-semibold text-green-800">Grab booking number (required)</span>
-              <div className="mt-1 flex items-center text-2xl font-bold">
+            <label className="mx-3 mt-2 block rounded-3xl bg-grab-soft p-4">
+              <span className="text-sm font-semibold text-grab-ink">Grab booking number (required)</span>
+              <div className="mt-1 flex items-center text-2xl font-bold text-grab-ink">
                 <span className="mr-1">GF-</span>
                 <input
                   ref={grabInput}
@@ -265,47 +276,33 @@ export function Pos() {
                     update((d) => ({ ...d, grabDigits }));
                   }}
                   placeholder="123"
-                  className="w-full rounded-lg bg-slate-50 px-2 py-1 outline-none"
+                  className="w-full rounded-xl bg-card px-3 py-1 text-ink outline-none"
                 />
               </div>
             </label>
           )}
 
-          <ul className="flex-1 divide-y overflow-y-auto px-3">
-            {draft.lines.length === 0 && <li className="py-8 text-center text-slate-400">Tap items to add them</li>}
+          <ul className="flex-1 divide-y divide-line overflow-y-auto px-4">
+            {draft.lines.length === 0 && <li className="py-10 text-center text-slate-400">Tap items to add them</li>}
             {draft.lines.map((l) => {
               const v = variants.get(l.variantId);
               const unit = v ? variantPrice(v, draft.channel) : null;
               const bad = unavailable.has(l.variantId);
               return (
-                <li key={l.variantId} className={`flex items-center gap-2 py-2 ${bad ? "text-red-700" : ""}`}>
+                <li key={l.variantId} className={`flex items-center gap-2 py-2 ${bad ? "text-danger" : ""}`}>
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold leading-tight">{v?.name ?? l.variantId}</div>
-                    <div className="text-sm text-slate-500">{bad ? (grab ? "Not on Grab — remove" : "Not available — remove") : unit !== null && formatPHP(unit * l.qty)}</div>
+                    <div className="text-sm text-muted">{bad ? (grab ? "Not on Grab — remove" : "Not available — remove") : unit !== null && formatPHP(unit * l.qty)}</div>
                   </div>
-                  <button
-                    onClick={() => update((d) => ({ ...d, lines: setLineQty(d.lines, l.variantId, l.qty - 1) }))}
-                    className="h-11 w-11 rounded-xl bg-slate-100 text-2xl font-bold"
-                    aria-label="Less"
-                  >
-                    −
-                  </button>
-                  <span className="w-7 text-center text-lg font-bold">{l.qty}</span>
-                  <button
-                    onClick={() => update((d) => ({ ...d, lines: setLineQty(d.lines, l.variantId, l.qty + 1) }))}
-                    className="h-11 w-11 rounded-xl bg-slate-100 text-2xl font-bold"
-                    aria-label="More"
-                  >
-                    +
-                  </button>
+                  <QtyStepper qty={l.qty} onLess={() => changeQty(l.variantId, -1)} onMore={() => changeQty(l.variantId, 1)} />
                 </li>
               );
             })}
           </ul>
 
-          <div className="space-y-2 border-t p-3">
+          <div className="space-y-3 p-4">
             <div className="flex gap-2">
-              <label className="flex flex-1 items-center gap-2 text-sm text-slate-600">
+              <label className="flex flex-1 items-center gap-2 text-sm text-muted">
                 Pick-up
                 <input
                   type="time"
@@ -314,27 +311,27 @@ export function Pos() {
                     const pickupTime = e.target.value;
                     update((d) => ({ ...d, pickupTime }));
                   }}
-                  className="flex-1 rounded-lg border px-2 py-2"
+                  className="flex-1 rounded-xl bg-sunken px-2 py-2 text-ink"
                 />
               </label>
-              <label className="flex flex-1 items-center gap-2 text-sm text-slate-600">
+              <label className="flex flex-1 items-center gap-2 text-sm text-muted">
                 Cash
-                <input inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} placeholder="₱" className="w-full rounded-lg border px-2 py-2" />
+                <input inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} placeholder="₱" className="w-full rounded-xl bg-sunken px-3 py-2 text-ink" />
               </label>
             </div>
             {changeCents !== null && (
-              <p className={`text-right font-semibold ${changeCents < 0 ? "text-red-700" : "text-slate-700"}`}>
+              <p className={`text-right font-semibold ${changeCents < 0 ? "text-danger" : "text-slate-700"}`}>
                 {changeCents < 0 ? `Short ${formatPHP(-changeCents)}` : `Change ${formatPHP(changeCents)}`}
               </p>
             )}
             <div className="flex items-baseline justify-between">
-              <span className="text-lg">Total</span>
-              <span className="text-3xl font-bold">{formatPHP(priced.subtotalCents)}</span>
+              <span className="text-lg text-muted">Total</span>
+              <span className="text-4xl font-bold tracking-tight">{formatPHP(priced.subtotalCents)}</span>
             </div>
             <button
               onClick={save}
               disabled={saving || draft.lines.length === 0 || !menu}
-              className={`${bar} h-16 w-full rounded-2xl text-xl font-bold text-white disabled:opacity-40`}
+              className={`${bar} press h-16 w-full rounded-full text-xl font-bold text-white disabled:opacity-40`}
             >
               {saving ? "Saving…" : grab && !grabRef ? "Enter GF- number to save" : "Save & print"}
             </button>
@@ -345,51 +342,75 @@ export function Pos() {
 
       {/* iPhone: cart button */}
       {!cartOpen && (
-        <button onClick={() => setCartOpen(true)} className={`${bar} fixed inset-x-3 bottom-3 z-20 flex h-16 items-center justify-between rounded-2xl px-5 text-lg font-bold text-white shadow-lg md:hidden`}>
+        <button onClick={() => setCartOpen(true)} className={`${bar} press fixed inset-x-3 bottom-3 z-20 flex h-16 items-center justify-between rounded-full px-6 text-lg font-bold text-white shadow-lg md:hidden`}>
           <span>{count ? `View order · ${count}` : "View order"}</span>
           <span>{formatPHP(priced.subtotalCents)}</span>
         </button>
       )}
       {!cartOpen && notice && (
         <p
-          className={`fixed inset-x-3 bottom-20 z-20 rounded-lg p-3 font-semibold shadow md:hidden ${notice.kind === "ok" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}
+          className={`fixed inset-x-3 bottom-20 z-20 rounded-2xl p-3 font-semibold shadow md:hidden ${notice.kind === "ok" ? "bg-ok-soft text-grab-ink" : "bg-danger-soft text-danger"}`}
         >
           {notice.text}
         </p>
       )}
 
-      {/* Option picker */}
+      {/* Option picker: stays open so several of the same item can be added; each tap adds one. */}
       {picker && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setPicker(null)}>
-          <div className="w-full max-w-lg rounded-t-3xl bg-white p-4 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-2xl font-bold">{picker.name}</h3>
-              <button onClick={() => setPicker(null)} className="rounded-lg bg-slate-100 px-4 py-2">
-                Close
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 sm:items-center" onClick={() => setPicker(null)}>
+          <div className="w-full max-w-xl rounded-t-4xl bg-card p-5 sm:rounded-4xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-2xl font-bold">{picker.name}</h3>
+            <p className="mb-4 text-sm text-muted">Each tap adds one — tap again for more. − takes one off.</p>
+            <div className="grid max-h-[60dvh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3">
               {picker.variants.map((v) => {
                 const price = variantPrice(v, draft.channel);
+                const q = qtyOf(v.id);
                 return (
-                  <button
-                    key={v.id}
-                    disabled={price === null}
-                    onClick={() => {
-                      add(v.id);
-                      setPicker(null);
-                    }}
-                    className="flex min-h-20 flex-col justify-center rounded-2xl border-2 border-slate-200 p-3 text-left active:bg-slate-100 disabled:opacity-40"
-                  >
-                    <span className="text-lg font-bold leading-tight">{v.label ?? v.name}</span>
-                    <span className="text-slate-600">{price === null ? "Not on Grab" : formatPHP(price)}</span>
-                  </button>
+                  <div key={v.id} className="relative">
+                    <button
+                      disabled={price === null}
+                      onClick={() => changeQty(v.id, 1)}
+                      className={`press flex min-h-24 w-full flex-col justify-center rounded-3xl p-4 text-left disabled:opacity-40 ${q ? tone.soft : "bg-sunken"}`}
+                    >
+                      <span className="pr-8 text-lg font-bold leading-tight">{v.label ?? v.name}</span>
+                      <span className="opacity-75">{price === null ? "Not on Grab" : formatPHP(price)}</span>
+                    </button>
+                    {q > 0 && (
+                      <>
+                        <span className={`${bar} pointer-events-none absolute right-3 top-3 flex h-8 min-w-8 items-center justify-center rounded-full px-2 font-bold text-white`}>{q}</span>
+                        <button
+                          onClick={() => changeQty(v.id, -1)}
+                          aria-label={`One less ${v.label ?? v.name}`}
+                          className="press absolute right-2 bottom-2 flex h-10 w-10 items-center justify-center rounded-full bg-card text-2xl font-bold text-ink"
+                        >
+                          −
+                        </button>
+                      </>
+                    )}
+                  </div>
                 );
               })}
             </div>
+            <button onClick={() => setPicker(null)} className={`${bar} press mt-4 h-14 w-full rounded-full text-lg font-bold text-white`}>
+              {pickerCount ? `Done · ${pickerCount} in order` : "Done"}
+            </button>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function QtyStepper({ qty, onLess, onMore }: { qty: number; onLess: () => void; onMore: () => void }) {
+  return (
+    <div className="flex items-center rounded-full bg-sunken p-1">
+      <button onClick={onLess} className="press h-10 w-10 rounded-full text-2xl font-bold active:bg-line" aria-label="Less">
+        −
+      </button>
+      <span className="w-8 text-center text-lg font-bold">{qty}</span>
+      <button onClick={onMore} className="press h-10 w-10 rounded-full bg-card text-2xl font-bold" aria-label="More">
+        +
+      </button>
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import "server-only";
-import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
-import { businessDateOf, formatDailyNumber, manilaClock, manilaInstant } from "@/lib/business-date";
+import { businessDateOf, datesBetween, formatDailyNumber, manilaClock, manilaInstant } from "@/lib/business-date";
 import { mergeLines } from "@/lib/cart";
-import { orderReceipt, summarizeDay, type OrderView } from "@/lib/orders";
+import { dailyTotals, orderReceipt, summarizeDay, type OrderView } from "@/lib/orders";
 import { normalizeGrabRef, priceCart } from "@/lib/pricing";
 import { expectedGrabSettlementDate } from "@/lib/settlement";
 import { db } from "@/server/db/client";
@@ -209,6 +209,19 @@ export async function getOrder(id: string, exec: Executor = db): Promise<OrderVi
 export async function ordersForDate(businessDate: string) {
   const orders = await loadOrders(eq(salesOrder.businessDate, businessDate));
   return { businessDate, orders, summary: summarizeDay(orders) };
+}
+
+export const MAX_RANGE_DAYS = 31;
+
+/**
+ * Totals for a business-date range (a day, a week or a month). The order list is only returned for a single
+ * day; longer ranges return the summary and per-day totals.
+ */
+export async function ordersForRange(from: string, to: string) {
+  const dates = datesBetween(from, to);
+  if (dates.length === 0 || dates.length > MAX_RANGE_DAYS) throw new HttpError(400, `Pick a range of 1–${MAX_RANGE_DAYS} days`);
+  const orders = await loadOrders(and(gte(salesOrder.businessDate, from), lte(salesOrder.businessDate, to))!);
+  return { from, to, orders: from === to ? orders : null, summary: summarizeDay(orders), days: dailyTotals(orders, dates) };
 }
 
 export async function voidOrder(id: string, reason: string): Promise<OrderView> {

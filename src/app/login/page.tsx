@@ -7,21 +7,19 @@ async function LoginBody({ searchParams }: { searchParams: PageProps<"/login">["
   const needAdmin = sp.need === "admin";
   return (
     <>
-      <p className="mb-6 text-center text-sm text-slate-500">
-        {needAdmin ? "This page needs the admin passcode." : "Staff or admin passcode."}
-      </p>
+      <p className="mb-5 text-center text-white/60">{needAdmin ? "This page needs the admin passcode." : "Enter the staff or admin passcode"}</p>
       <LoginForm next={next} />
     </>
   );
 }
 
+/** Passcode screen, designed around the black Blue Tent banner. */
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-512.png" alt="Blue Tent" className="mx-auto mb-4 h-28 w-28" />
-        <h1 className="mb-1 text-center text-2xl font-bold">Enter passcode</h1>
+    <main className="flex min-h-dvh flex-1 flex-col items-center justify-center bg-black px-6 py-10 text-white">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/banner.png" alt="Blue Tent — Burgers and Shakes" className="mb-6 w-full max-w-lg" />
+      <div className="w-full max-w-xs">
         <Suspense fallback={null}>
           <LoginBody searchParams={searchParams} />
         </Suspense>

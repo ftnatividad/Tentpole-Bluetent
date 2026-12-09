@@ -55,20 +55,20 @@ export function PrintAgent() {
   }
 
   const opts = p.opts;
-  const btn = "h-14 rounded-xl px-5 text-lg font-semibold disabled:opacity-40";
+  const btn = "press h-14 rounded-full px-6 text-lg font-semibold disabled:opacity-40";
   const error = queueError ?? p.lastError;
   return (
     <div className="space-y-5">
       <KeepAwake />
-      <section className="rounded-2xl bg-white p-5 shadow">
+      <section className="rounded-4xl bg-card p-6">
         <div className="mb-3 flex items-center gap-3">
-          <span className={`inline-block h-4 w-4 rounded-full ${p.connected ? "bg-green-500" : p.hasTarget ? "bg-amber-500" : "bg-red-500"}`} />
+          <span className={`inline-block h-4 w-4 rounded-full ${p.connected ? "bg-ok" : p.hasTarget ? "bg-warn" : "bg-danger"}`} />
           <span className="text-lg font-semibold">{p.status}</span>
         </div>
         {p.label && <p className="mb-1 text-sm text-slate-500">Target: {p.label}</p>}
         {p.diag && <p className="mb-3 break-all text-xs text-slate-400">{p.diag}</p>}
         {!p.supported && (
-          <p className="mb-3 rounded-lg bg-amber-50 p-3 text-amber-800">
+          <p className="mb-3 rounded-2xl bg-warn-soft p-4 text-slate-800">
             This browser cannot use Bluetooth. On the counter iPad, open this page in the <b>Bluefy</b> browser (App Store) to print
             directly to the JP58H. Other devices can still send orders; they print there once the printer is connected.
           </p>
@@ -80,20 +80,20 @@ export function PrintAgent() {
           </p>
         )}
         <div className="flex flex-wrap gap-3">
-          <button className={`${btn} bg-blue-900 text-white`} disabled={!p.supported} onClick={() => printer.connect()}>
+          <button className={`${btn} bg-store text-white`} disabled={!p.supported} onClick={() => printer.connect()}>
             {p.label?.startsWith("ble:") ? "Reconnect / change printer" : "Connect printer"}
           </button>
-          <button className={`${btn} border border-slate-300`} onClick={() => printer.selectPreview()}>
+          <button className={`${btn} bg-sunken`} onClick={() => printer.selectPreview()}>
             Preview only
           </button>
-          <button className={`${btn} bg-green-700 text-white`} onClick={() => testPrint(true)}>
+          <button className={`${btn} bg-grab text-white`} onClick={() => testPrint(true)}>
             Test print (Grab)
           </button>
-          <button className={`${btn} bg-green-700 text-white`} onClick={() => testPrint(false)}>
+          <button className={`${btn} bg-grab text-white`} onClick={() => testPrint(false)}>
             Test print (Store)
           </button>
         </div>
-        {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}
+        {error && <p className="mt-3 rounded-2xl bg-danger-soft p-4 text-danger">{error}</p>}
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer text-slate-500">Bluetooth settings (if receipts come out garbled or cut off)</summary>
           <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -105,7 +105,7 @@ export function PrintAgent() {
                 max={512}
                 value={opts.chunkSize}
                 onChange={(e) => printer.saveOptions({ ...opts, chunkSize: Number(e.target.value) || DEFAULT_BLE_OPTIONS.chunkSize })}
-                className="w-20 rounded border px-2 py-1"
+                className="w-20 rounded-lg bg-sunken px-2 py-1"
               />
             </label>
             <label>
@@ -116,7 +116,7 @@ export function PrintAgent() {
                 max={500}
                 value={opts.delayMs}
                 onChange={(e) => printer.saveOptions({ ...opts, delayMs: Number(e.target.value) })}
-                className="w-20 rounded border px-2 py-1"
+                className="w-20 rounded-lg bg-sunken px-2 py-1"
               />
             </label>
             <label className="flex items-center gap-2">
@@ -127,7 +127,7 @@ export function PrintAgent() {
         </details>
       </section>
 
-      <section className="rounded-2xl bg-white p-5 shadow">
+      <section className="rounded-4xl bg-card p-6">
         <h2 className="mb-3 text-lg font-bold">Recent print jobs</h2>
         {jobs.length === 0 && <p className="text-slate-500">No print jobs yet.</p>}
         <ul className="divide-y">
@@ -136,17 +136,17 @@ export function PrintAgent() {
               <div className="flex items-center justify-between gap-2">
                 <button className="flex-1 text-left" onClick={() => setOpenJob(openJob === j.id ? null : j.id)}>
                   <span className="font-mono text-sm">{time(j.createdAt)}</span> · {j.kind} ·{" "}
-                  <span className={j.status === "done" ? "text-green-700" : j.status === "failed" ? "text-red-700" : "text-amber-700"}>{j.status}</span>
+                  <span className={j.status === "done" ? "text-ok" : j.status === "failed" ? "text-danger" : "text-warn"}>{j.status}</span>
                   {j.attempts > 1 && <span className="text-slate-500"> · {j.attempts} tries</span>}
-                  {j.error && j.status !== "done" && <span className="block text-xs text-red-600">{j.error}</span>}
+                  {j.error && j.status !== "done" && <span className="block text-xs text-danger">{j.error}</span>}
                 </button>
                 {(j.status === "failed" || j.status === "done") && (
-                  <button className="rounded-lg border px-3 py-2 text-sm" onClick={() => jobAction(j.id, "retry")}>
+                  <button className="rounded-full bg-sunken px-4 py-2 text-sm" onClick={() => jobAction(j.id, "retry")}>
                     Print again
                   </button>
                 )}
                 {(j.status === "queued" || j.status === "claimed") && (
-                  <button className="rounded-lg border px-3 py-2 text-sm" onClick={() => jobAction(j.id, "skip")}>
+                  <button className="rounded-full bg-sunken px-4 py-2 text-sm" onClick={() => jobAction(j.id, "skip")}>
                     Skip
                   </button>
                 )}

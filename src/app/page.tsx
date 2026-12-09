@@ -6,7 +6,7 @@ import { LogoutButton } from "@/components/LogoutButton";
 async function SignedInAs() {
   const role = await currentRole();
   return (
-    <div className="flex items-center gap-3 text-sm text-slate-500">
+    <div className="flex items-center gap-3 text-sm text-muted">
       Signed in as {role}
       <LogoutButton />
     </div>
@@ -14,18 +14,19 @@ async function SignedInAs() {
 }
 
 const TILES = [
-  { href: "/pos", label: "POS", note: "Take orders", ready: true },
-  { href: "/orders", label: "Orders", note: "Today's orders, reprint, void, day total", ready: true },
-  { href: "/kitchen", label: "Kitchen", note: "Coming in Phase 3", ready: false },
-  { href: "/print-agent", label: "Printer", note: "Connect the receipt printer", ready: true },
-  { href: "/admin", label: "Admin", note: "Needs admin passcode", ready: true },
+  { href: "/pos", label: "POS", note: "Take orders", ready: true, tone: "bg-store-soft text-store-ink" },
+  { href: "/orders", label: "Transactions", note: "Sales by day, week or month · reprint · void", ready: true, tone: "bg-grab-soft text-grab-ink" },
+  { href: "/kitchen", label: "Kitchen", note: "Coming in Phase 3", ready: false, tone: "" },
+  { href: "/print-agent", label: "Printer", note: "Connect the receipt printer", ready: true, tone: "bg-card" },
+  { href: "/admin", label: "Admin", note: "Needs admin passcode", ready: true, tone: "bg-card" },
 ];
 
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 p-6">
-      <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-blue-900">Blue Tent</h1>
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-mark.png" alt="Blue Tent" className="h-14 rounded-2xl" />
         <Suspense fallback={null}>
           <SignedInAs />
         </Suspense>
@@ -33,12 +34,12 @@ export default function Home() {
       <div className="grid grid-cols-2 gap-4">
         {TILES.map((t) =>
           t.ready ? (
-            <Link key={t.href} href={t.href} className="rounded-2xl bg-white p-6 shadow active:bg-slate-100">
+            <Link key={t.href} href={t.href} className={`press rounded-4xl p-6 ${t.tone}`}>
               <div className="text-2xl font-bold">{t.label}</div>
-              <div className="text-slate-500">{t.note}</div>
+              <div className="opacity-75">{t.note}</div>
             </Link>
           ) : (
-            <div key={t.href} className="rounded-2xl bg-white/60 p-6 text-slate-400 shadow-sm">
+            <div key={t.href} className="rounded-4xl bg-sunken/60 p-6 text-slate-400">
               <div className="text-2xl font-bold">{t.label}</div>
               <div>{t.note}</div>
             </div>

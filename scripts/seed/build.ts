@@ -5,7 +5,7 @@
 import { manilaMidnightUtc } from "../../src/lib/business-date";
 import { pesosToCents, pesosToCentsRounded } from "../../src/lib/money";
 import { aliasNorm, cleanText, merchantKey, slugify } from "../../src/lib/import/normalize";
-import { CATEGORIES, DEFAULT_SETTINGS, INGREDIENT_SYNONYMS, MENU } from "./menu-structure";
+import { CATEGORIES, DEFAULT_SETTINGS, DISPLAY_NAMES, EXTRA_PRODUCTS, INGREDIENT_SYNONYMS, MENU } from "./menu-structure";
 import type { MeasuredYield, Row } from "./readers";
 
 export const PRICE_EFFECTIVE_DATE = "2026-09-20"; // menu reorganisation date (DECISIONS §6.8)
@@ -95,10 +95,29 @@ export function buildSeedPlan(input: SeedInputs): SeedPlan {
   const prices: SeedPlan["prices"] = [];
   const effectiveFrom = manilaMidnightUtc(PRICE_EFFECTIVE_DATE);
   const seenIds = new Set<string>();
+  const extraById = new Map(EXTRA_PRODUCTS.map((e) => [e.productId, e]));
+  for (const id of extraById.keys()) if (mappingById.has(id)) throw new Error(`${id} is in both EXTRA_PRODUCTS and product_mapping_and_prices.csv`);
 
   MENU.forEach((mi, miIdx) => {
     menuItems.push({ id: mi.id, name: mi.name, categoryId: mi.category, sortOrder: miIdx + 1, active: mi.active });
     mi.variants.forEach((v, vIdx) => {
+      const extra = extraById.get(v.productId);
+      if (extra) {
+        seenIds.add(v.productId);
+        variants.push({
+          productId: v.productId,
+          menuItemId: mi.id,
+          optionLabel: v.option,
+          displayName: extra.displayName,
+          sortOrder: vIdx + 1,
+          active: mi.active,
+          grabAvailable: mi.active && extra.grabPesos != null,
+        });
+        prices.push({ variantId: v.productId, channel: "store", priceCents: pesosToCents(String(extra.storePesos)), effectiveFrom });
+        if (extra.grabPesos != null) prices.push({ variantId: v.productId, channel: "grab", priceCents: pesosToCents(String(extra.grabPesos)), effectiveFrom });
+        else L("menu-structure.ts", v.productId, "flagged", `${extra.displayName} has no Grab price yet: Store-only, hidden in Grab mode`);
+        return;
+      }
       const row = mappingById.get(v.productId);
       if (!row) throw new Error(`menu-structure lists ${v.productId} but product_mapping_and_prices.csv has no such ID`);
       seenIds.add(v.productId);
@@ -111,7 +130,7 @@ export function buildSeedPlan(input: SeedInputs): SeedPlan {
         productId: v.productId,
         menuItemId: mi.id,
         optionLabel: v.option,
-        displayName: row["Standard Product"].trim(),
+        displayName: DISPLAY_NAMES[v.productId] ?? row["Standard Product"].trim(),
         sortOrder: vIdx + 1,
         active: mi.active,
         grabAvailable: mi.active && grabPriced,

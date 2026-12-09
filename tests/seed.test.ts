@@ -34,11 +34,35 @@ describe("seed plan from real /data", () => {
     });
   }, 60_000);
 
-  it("menu: 61 variants, 49 active, 49 Store and 48 Grab prices", () => {
-    expect(plan.stats.variants).toBe(61);
-    expect(plan.stats.activeVariants).toBe(49);
-    expect(plan.stats.storePrices).toBe(49);
-    expect(plan.stats.grabPrices).toBe(48);
+  it("menu: 68 variants (61 from CSV + 7 added), 56 active, 56 Store and 51 Grab prices", () => {
+    expect(plan.stats.variants).toBe(68);
+    expect(plan.stats.activeVariants).toBe(56);
+    expect(plan.stats.storePrices).toBe(56);
+    expect(plan.stats.grabPrices).toBe(51);
+  });
+
+  it("beverages are three option groups: Shake (6), Smoothie (9), Coffee (8)", () => {
+    const opts = (item: string) => plan.variants.filter((v) => v.menuItemId === item).map((v) => v.optionLabel);
+    expect(opts("shake")).toEqual(["Strawberry", "Mango", "Banana", "Melon", "Avocado", "Guyabano"]);
+    expect(opts("smoothie")).toHaveLength(9);
+    expect(opts("smoothie").slice(-3)).toEqual(["Lemon and Mint", "Strawberry Lemon Mint", "Mango Lemon Mint"]);
+    expect(opts("coffee")).toHaveLength(8);
+    expect(plan.menuItems.filter((m) => m.categoryId === "beverages").map((m) => m.name)).toEqual(["Shake", "Smoothie", "Coffee"]);
+    const price = (id: string, ch: "store" | "grab") => plan.prices.find((p) => p.variantId === id && p.channel === ch)?.priceCents;
+    // Every shake costs the same per channel; every smoothie too.
+    for (const item of ["shake", "smoothie"]) {
+      const ids = plan.variants.filter((v) => v.menuItemId === item).map((v) => v.productId);
+      expect(new Set(ids.map((id) => price(id, "store"))).size).toBe(1);
+      expect(new Set(ids.map((id) => price(id, "grab"))).size).toBe(1);
+    }
+    expect(price("BV020", "store")).toBe(10000); // Mocha Latte
+    expect(price("BV021", "store")).toBe(12000); // Choco Banana
+    expect(price("BV020", "grab")).toBeUndefined(); // no Grab price given yet
+  });
+
+  it("renames: Chick n' Mac / Chick n' Fries", () => {
+    expect(plan.menuItems.find((m) => m.id === "chicken-mac")?.name).toBe("Chick n' Mac");
+    expect(plan.variants.find((v) => v.productId === "BB008")?.displayName).toBe("Double Chick n' Fries");
   });
 
   it("prices are hand-set, never derived (BLT Burger Grab = Store; BG003 Store 195 / Grab 250)", () => {

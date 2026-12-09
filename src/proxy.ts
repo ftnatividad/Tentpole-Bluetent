@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { readSession, roleAllows, SESSION_COOKIE, type Role } from "@/server/auth/session";
 
 /** Paths anyone can reach (login and PWA assets). Everything else needs a staff or admin session. */
-const PUBLIC = [/^\/login$/, /^\/api\/auth\/login$/, /^\/manifest\.webmanifest$/, /^\/icons\//, /^\/favicon\.ico$/, /^\/apple-touch-icon/];
+const PUBLIC = [/^\/login$/, /^\/api\/auth\/login$/, /^\/manifest\.webmanifest$/, /^\/icons\//, /^\/brand\//,/^\/favicon\.ico$/, /^\/apple-touch-icon/];
 const ADMIN_ONLY = [/^\/admin(\/|$)/, /^\/api\/admin(\/|$)/];
 
 export async function proxy(request: NextRequest) {

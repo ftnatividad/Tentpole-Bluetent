@@ -55,6 +55,8 @@ How it runs:
 12a. **Off-hours orders** (DECIDED Dec 2026): orders on Sundays or outside 12:00–18:00 are allowed silently. The Kyte history has 53 Sunday and 91 off-hours orders. Hours are informational only (dashboards, settlement).
 12b. **POS order saving** (DECIDED, Phase 1): the server re-prices every order from the database; client prices are display-only. If the total the cashier saw differs (a price changed meanwhile), the save is refused and the menu refreshes. Orders, their lines and the receipt print job are saved in one transaction. The channel stays on the last one used after each order. Staff (not only admin) can void, always with a reason; voids never print.
 12c. **Receipt payment line** (DECIDED): Store receipts say "Cash"; Grab receipts say "Paid via Grab".
+12d. **Transactions screen Grab figure** (DECIDED, owner 2026-12): the Transactions screen (formerly "Orders") shows Grab sales minus 23% (Grab's commission) so the day/week/month view shows roughly what reaches the business; the headline "Total sales" = Store + Grab after commission, and the Grab card also shows the menu-price amount. Display only: nothing is stored, orders and history keep full menu prices, and the real net per item (§2.3) is still refined from a Grab payout statement in Phase 5. Voided orders no longer get a stat card; they stay in the order list, struck through.
+12e. **Option picker** (DECIDED): picking an option adds one and keeps the picker open (tap again for more, − takes one off, Done closes), because several of the same item per order are common.
 13. **History**: import the Kyte history (12 months) so dashboards have continuity. Mapping is many-to-one: many old Kyte names -> one Product ID (table product_alias).
 
 ## 3. Kitchen Kanban rules
@@ -67,8 +69,12 @@ How it runs:
    - Patty-only (non-bacon): Burger Fries BG001–004, TLC BG009–012, Chili Burger BG017–020.
    - Patty + bacon: Bacon Burger BG005–008, BLT Burger BG013–016, Chili Bacon Burger BG021–024.
    The discontinued Bacon Fries, BLT and Chili Bacon (BG025–BG036) were bacon-only sandwiches with no patty — a DIFFERENT set of products from the active burgers with similar names. Never merge them.
-4.2 Other items with options: Box of Fries BB001–004 (Plain / with Chili / with Bacon / with Chili & Bacon — these are topping options, not stack levels), Chicken Mac BB005–006 (Single/Double), Chicken Fries BB007–008 (Single/Double). Chicken Sandwich BB009 has no options.
-4.3 Beverages BV001–BV016: shakes, smoothies, coffee; no option sets (flavor and type are separate products).
+4.2 Other items with options: Box of Fries BB001–004 (Plain / with Chili / with Bacon / with Chili & Bacon — these are topping options, not stack levels), Chick n' Mac BB005–006 (Single/Double), Chick n' Fries BB007–008 (Single/Double) (renamed from Chicken Mac / Chicken Fries by the owner, 2026-12). Chicken Sandwich BB009 has no options.
+4.3 Beverages (owner, 2026-12): three menu items with options; each option keeps its own product ID and prices.
+   - **Shake** BV001/003/005/007/009/011: Strawberry, Mango, Banana, Melon, Avocado, Guyabano — all the same price.
+   - **Smoothie** BV002/004/006/008/010/012 + new BV017 Lemon and Mint, BV018 Strawberry Lemon Mint, BV019 Mango Lemon Mint — all the same price (new ones ₱70 Store / ₱90 Grab like the others).
+   - **Coffee** BV013 Vietnamese Iced Coffee, BV014 Iced Spanish Latte, BV015 16oz Americano, BV016 8oz Americano (Store-only, confirmed), + new BV020 Mocha Latte ₱100, BV021 Choco Banana ₱120, BV022 Banana Frappe ₱120, BV023 Avocado Frappe ₱120.
+   - The new items are not in the source CSV: they live in `scripts/seed/menu-structure.ts` (EXTRA_PRODUCTS) and were applied to the existing database by `db/migrations/0001_beverage_option_groups.sql`. Prices effective 2026-09-20 like the rest of the menu.
 This matches the owner's description: 10 main food items, 9 with option sets. The active menu is exactly the Active rows of data/product_mapping_and_prices.csv (CONFIRMED by owner).
 Discontinued IDs (BG025–BG036) are kept for history only.
 
@@ -137,8 +143,8 @@ Phase 0 setup decisions (Dec 2026):
 3. ~~Kyte export~~ (answered, §6.13).
 4. **Add-ons list**: names, Store price, Grab price (are add-ons sold on Grab?). Needed Phase 2; can be added later in admin.
 5. **Grab actual deductions**: one Grab payout statement, to calibrate net revenue. Needed Phase 5.
-6. **Which Grab-only/Store-only items**: confirm 8oz Americano (BV016) is Store-only. Built with the default: it shows "Not on Grab" and cannot be added in Grab mode.
-7. **Logo/branding colors and receipt footer text** (e.g. "Thank you!"). Phase 1, minor. The seed defaults the footer to "Thank you!".
+6. ~~8oz Americano Store-only~~ (confirmed 2026-12). **NEW: Grab prices for Mocha Latte, Choco Banana, Banana Frappe, Avocado Frappe** (BV020–023). Only Store prices were given, so they are Store-only ("Not on Grab") until the owner sets Grab prices (Phase 2 admin, or tell Claude).
+7. ~~Branding colours~~ (2026-12: warm/pastel theme with Blue Tent blue for Store and sage green for Grab; passcode screen uses "Full Banner 1.png", home-screen icon "simplified logo 2.png" via `npm run brand:build`). **Receipt footer text** still open; the seed defaults it to "Thank you!".
 8. **Seed review items** (owner, Phase 2–4). See docs/SEED_REPORT.md:
    - 31 BOM lines have no quantity (Ice in all beverages; Fries/Macaroni/Parmesan/Cheese Sauce in bites)
    - 9 sub-recipes have blank batch yields; RCP-008/009 have no recipe lines
