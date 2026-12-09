@@ -1,4 +1,15 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { HomeButton } from "@/components/HomeButton";
+
+export const metadata: Metadata = { title: "Admin · Blue Tent" };
+
+const TILES = [
+  { href: "/admin/menu", label: "Menu & prices", note: "Items, options, add-ons, Store and Grab prices, On Grab", tone: "bg-store-soft text-store-ink" },
+  { href: "/admin/recipes", label: "Recipes", note: "What goes into each menu item, and sub-recipes (sauces, patties…)", tone: "bg-grab-soft text-grab-ink" },
+  { href: "/admin/ingredients", label: "Ingredients", note: "Ingredients and packaging: unit and edible yield", tone: "bg-card" },
+  { href: "/admin/receipt", label: "Receipt", note: "Header and footer text, with a preview", tone: "bg-card" },
+];
 
 export default function AdminPage() {
   return (
@@ -7,7 +18,18 @@ export default function AdminPage() {
         <HomeButton />
         <h1 className="text-2xl font-bold">Admin</h1>
       </header>
-      <p className="rounded-4xl bg-card p-6 text-muted">Menu, prices, ingredients and exports arrive in Phase 2. You are signed in with the admin passcode.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {TILES.map((t) => (
+          <Link key={t.href} href={t.href} className={`press rounded-4xl p-6 ${t.tone}`}>
+            <div className="text-2xl font-bold">{t.label}</div>
+            <div className="opacity-75">{t.note}</div>
+          </Link>
+        ))}
+      </div>
+      <p className="mt-6 px-2 text-sm text-muted">
+        Changes save straight away. The POS picks up menu and price changes within 5 minutes (or when it is reopened). Product IDs are given
+        automatically and never change, because past sales point to them.
+      </p>
     </main>
   );
 }

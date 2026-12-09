@@ -29,11 +29,13 @@ Order is chosen so the POS is usable as early as possible (the old POS, Kyte, no
 - [ ] **Owner:** run the Phase 1 checks in docs/PRINTER_TEST.md ("Phase 1 field test") on the iPad + iPhone, then use it during real service
 
 ## Phase 2 — Admin: management edits their own data
-- [ ] Menu items & variants: add/edit/deactivate, photos, sort order, Grab availability; add-ons (BX ids)
-- [ ] Optional Grab-price helper (markup % rounded to nearest 5, always overwritable)
-- [ ] Prices with effective dates (never overwrite history)
-- [ ] Ingredients, packaging, sub-recipes, BOM editors
-- [ ] Receipt settings (header/footer)
+- [x] Menu items & options: add/edit/hide, sort order (↑/↓), On Grab; add-ons (BX ids); product IDs assigned automatically, never changed (`/admin/menu`)
+- [ ] Photos per item — skipped for now by the owner (2026-12); needs a Supabase Storage key when wanted
+- [x] Grab-price helper: Store × (1 + markup %), rounded to ₱5; only fills the box; markup remembered (default 30%)
+- [x] Prices start "now" or on a future date (00:00 Manila); never back-dated; scheduled prices can be cancelled before they start; full price history shown
+- [x] Ingredients & packaging (unit, edible yield %), sub-recipes (batch yield, lines, loop check), menu recipes/BOM (amount, ×, copy from another option); blank amounts flagged (`/admin/ingredients`, `/admin/recipes`). Brand packs (SKUs) and costs come with Phase 4
+- [ ] **Owner:** fill in the missing recipe amounts and sub-recipe batch yields flagged in Recipes (needed for costing in Phase 4)
+- [x] Receipt settings: header/footer (4 × 32 chars) with live preview and test print (`/admin/receipt`)
 
 ## Phase 3 — Kitchen Kanban
 - [ ] Kitchen component definitions per variant
