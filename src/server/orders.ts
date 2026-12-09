@@ -28,6 +28,8 @@ export const createOrderSchema = z.object({
     .max(50),
   /** Total the cashier saw; if the server's price differs (price changed meanwhile) the save is refused. */
   expectedSubtotalCents: z.number().int().nonnegative(),
+  /** Store orders can be saved without a receipt (the "Save" button). Grab orders always print. */
+  print: z.boolean().default(true),
 });
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 
@@ -69,6 +71,7 @@ export async function createOrder(input: CreateOrderInput, now: Date = new Date(
         subtotalCents: priced.subtotalCents,
         lines: priced.lines.map((l) => ({ ...l, name: names.get(l.variantId) ?? l.variantId })),
         settings,
+        print: input.channel === "grab" || input.print,
       });
     });
   } catch (err) {
@@ -90,6 +93,8 @@ export interface NewOrder {
   subtotalCents: number;
   lines: { variantId: string; name: string; qty: number; unitPriceCents: number; netUnitPriceCents: number; lineTotalCents: number }[];
   settings: { header: string[]; footer: string[] };
+  /** Queue the receipt (default true). */
+  print?: boolean;
 }
 
 /** Inside a transaction: next daily number, order, lines, receipt job. Throws AlreadyExists if a concurrent save won. */
@@ -149,7 +154,7 @@ export async function insertOrder(tx: Executor, o: NewOrder): Promise<number> {
     lines: o.lines.map((l, i) => ({ lineNo: i + 1, variantId: l.variantId, name: l.name, qty: l.qty, unitPriceCents: l.unitPriceCents, lineTotalCents: l.lineTotalCents })),
     print: null,
   };
-  await enqueueReceipt(orderReceipt(view, o.settings, false), "receipt", o.id, tx);
+  if (o.print !== false) await enqueueReceipt(orderReceipt(view, o.settings, false), "receipt", o.id, tx);
   return dailyNumber;
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { LaunchToPos } from "@/components/LaunchToPos";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,7 +22,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-canvas text-ink">{children}</body>
+      <body className="min-h-full flex flex-col bg-canvas text-ink">
+        <LaunchToPos />
+        {children}
+      </body>
     </html>
   );
 }

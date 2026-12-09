@@ -246,7 +246,7 @@ export function Orders() {
                     <span className="text-right">
                       <span className={`block text-lg font-bold ${o.status === "voided" ? "line-through" : ""}`}>{formatPHP(o.subtotalCents)}</span>
                       <span className={`block text-xs ${o.print?.status === "failed" ? "font-bold text-danger" : "text-muted"}`}>
-                        {o.status === "voided" ? "cancelled" : o.print ? PRINT_LABEL[o.print.status] : ""}
+                        {o.status === "voided" ? "cancelled" : o.print ? PRINT_LABEL[o.print.status] : "no receipt"}
                       </span>
                     </span>
                   </button>

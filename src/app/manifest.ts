@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Blue Tent Burgers & Shakes",
     short_name: "Blue Tent",
-    start_url: "/",
+    start_url: "/pos",
     display: "standalone",
     orientation: "any",
     background_color: "#f5f1ea",

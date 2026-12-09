@@ -25,7 +25,8 @@ const EMPTY: Draft = { channel: "store", lines: [], grabDigits: "", pickupTime: 
 function loadDraft(): Draft {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null");
-    if (d && Array.isArray(d.lines)) return { ...EMPTY, ...d };
+    // The POS always opens in Store mode (even after a restart mid-Grab-order); the cart itself is kept.
+    if (d && Array.isArray(d.lines)) return { ...EMPTY, ...d, channel: "store", grabDigits: "" };
   } catch {}
   return EMPTY;
 }
@@ -118,7 +119,8 @@ export function Pos() {
     setCash("");
   }
 
-  async function save() {
+  /** print=false: Store orders saved without a receipt. Grab orders always print. */
+  async function save(print = true) {
     if (!menu || saving || draft.lines.length === 0) return;
     if (priced.unavailable.length) {
       setNotice({ kind: "error", text: "Remove the items marked “Not on Grab” first." });
@@ -145,14 +147,20 @@ export function Pos() {
           pickupTime: draft.pickupTime || null,
           lines: draft.lines,
           expectedSubtotalCents: priced.subtotalCents,
+          print: grab || print,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        update((d) => ({ ...EMPTY, channel: d.channel }));
+        // Back to Store after every order (a Grab order is a one-off).
+        update(() => ({ ...EMPTY, channel: "store" }));
         setCash("");
         setCartOpen(false);
-        setNotice({ kind: "ok", text: `Order #${data.order.number} saved${data.created ? "" : " (it was already saved)"} — receipt sent to printer` });
+        const printed = grab || print;
+        setNotice({
+          kind: "ok",
+          text: `Order #${data.order.number} saved${data.created ? "" : " (it was already saved)"}${printed ? " — receipt sent to printer" : " — no receipt"}`,
+        });
       } else if (res.status === 401) {
         setNotice({ kind: "error", text: "Signed out — unlock the app again (the order is kept here)." });
       } else {
@@ -352,13 +360,24 @@ export function Pos() {
               <span className="text-lg text-muted">Total</span>
               <span className="text-4xl font-bold tracking-tight">{formatPHP(priced.subtotalCents)}</span>
             </div>
-            <button
-              onClick={save}
-              disabled={saving || draft.lines.length === 0 || !menu}
-              className={`${bar} press h-16 w-full rounded-full text-xl font-bold text-white disabled:opacity-40`}
-            >
-              {saving ? "Saving…" : grab && !grabRef ? "Enter GF- number to save" : "Save & print"}
-            </button>
+            <div className="flex gap-2">
+              {!grab && (
+                <button
+                  onClick={() => save(false)}
+                  disabled={saving || draft.lines.length === 0 || !menu}
+                  className="press h-16 w-28 shrink-0 rounded-full bg-store-soft text-lg font-bold text-store-ink disabled:opacity-40"
+                >
+                  Save
+                </button>
+              )}
+              <button
+                onClick={() => save(true)}
+                disabled={saving || draft.lines.length === 0 || !menu}
+                className={`${bar} press h-16 min-w-0 flex-1 rounded-full text-xl font-bold text-white disabled:opacity-40`}
+              >
+                {saving ? "Saving…" : grab && !grabRef ? "Enter GF- number to save" : "Save & print"}
+              </button>
+            </div>
             <KeepAwake />
           </div>
         </aside>

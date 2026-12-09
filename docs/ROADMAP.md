@@ -28,7 +28,8 @@ Order is chosen so the POS is usable as early as possible (the old POS, Kyte, no
 - [x] Grab prices for Mocha Latte, Choco Banana, Banana Frappe, Avocado Frappe (₱130 / ₱155 / ₱155 / ₱155)
 - [x] **Owner:** Phase 1 field test run (Dec 2026) — results in docs/PRINTER_TEST.md
 - [x] Field-test fixes: void = "Customer cancelled" (kept, struck out) or "Entered by mistake" (deleted); smaller order numbers; reconnect no longer drops the printer when it is picked again after a Bluefy restart, stale connection attempts are cancelled, "Forget printer" button; POS shows a no-internet banner and Home/Transactions stay put while offline (leaving the page offline crashed Bluefy)
-- [ ] **Owner:** re-run Phase 1 checks 2, 3, 6 and 7 in docs/PRINTER_TEST.md on the new version
+- [x] **Owner:** re-test (Dec 2026): connection much more stable; manual reconnect reliable; no auto-reconnect after an app/printer restart (accepted for now: tap Connect printer each opening)
+- [x] POS refinements: app (re)launch opens the POS; Store is the default after every order and after a restart; Store mode gets a "Save" (no receipt) button next to "Save & print"
 
 ## Phase 2 — Admin: management edits their own data
 - [x] Menu items & options: add/edit/hide, sort order (↑/↓), On Grab; add-ons (BX ids); product IDs assigned automatically, never changed (`/admin/menu`)
