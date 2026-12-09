@@ -1,8 +1,13 @@
 import "server-only";
-import { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
+import { connection, NextResponse } from "next/server";
 import type { z } from "zod";
 import { AuthError, requireRole } from "@/server/auth/require";
 import type { Role } from "@/server/auth/session";
+
+import { HttpError } from "@/server/errors";
+
+export { HttpError };
 
 /** Route-handler wrapper: role check, JSON body validation, uniform errors. */
 export function handler<S extends z.ZodType | null>(
@@ -12,6 +17,7 @@ export function handler<S extends z.ZodType | null>(
 ) {
   return async (req: Request) => {
     try {
+      await connection(); // always run at request time (never prerendered at build)
       await requireRole(role);
       let body = null as S extends z.ZodType ? z.infer<S> : null;
       if (schema) {
@@ -21,7 +27,9 @@ export function handler<S extends z.ZodType | null>(
       }
       return NextResponse.json(await fn(body, req));
     } catch (err) {
+      unstable_rethrow(err); // let Next's own control-flow errors (prerender bail-out) through
       if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status });
+      if (err instanceof HttpError) return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
       console.error(err);
       return NextResponse.json({ error: "Server error" }, { status: 500 });
     }

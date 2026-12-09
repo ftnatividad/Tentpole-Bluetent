@@ -102,7 +102,7 @@ export function layoutReceipt(r: ReceiptModel): Block[] {
   }
   out.push(rule());
   out.push(t(leftRight("TOTAL", `P${formatReceiptAmount(r.totalCents)}`, COLS), "tall", "left", true));
-  out.push(t(`${r.lines.reduce((a, l) => a + l.qty, 0)} item(s)  -  Cash`));
+  out.push(t(`${r.lines.reduce((a, l) => a + l.qty, 0)} item(s)  -  ${r.channel === "grab" ? "Paid via Grab" : "Cash"}`));
   out.push(rule());
   for (const f of r.footer) for (const line of wrap(f, COLS)) out.push(t(line, "normal", "center"));
   out.push({ kind: "feed", lines: 4 });

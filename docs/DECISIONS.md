@@ -33,7 +33,9 @@ How it runs:
 - iOS suspends background browser tabs, so the printing page must stay in the foreground on that iPad. Phase 1 therefore embeds the agent in the POS page when it runs in Bluefy. iPhones (Safari) only queue jobs.
 - Delivery is at-least-once: if a job is claimed but not acknowledged within 60 s it is re-queued. After 5 failed attempts it stays `failed` until staff tap "Print again". Staff can also "Skip" a queued job.
 - Receipts are ASCII-only (thermal codepages have no ₱, so amounts print as "P1,234.00"). The logo is a 384-dot-wide 1-bit raster sent in 24-row `GS v 0` bands.
-- STILL TO VERIFY on the real hardware: the BLE service/characteristic the JP58H-UB exposes (the agent tries the known printer services, then any writable characteristic, and shows what it found), and the chunk size/delay that print reliably.
+- VERIFIED on the real hardware (Dec 2026, PRINTER_TEST.md spike table): connection and characteristic found, default chunk 100 / delay 20 ms prints correctly, logo and GF- number size good, iPhone orders print through the iPad. Restarting the printer while Bluefy stays open reconnects automatically. **Closing Bluefy (or both Bluefy and the printer) needs a manual reconnect.**
+- Phase 1 (DECIDED): the printer connection lives in one shared place per Bluefy tab and survives moving between POS, Orders and Printer pages. On opening, the app tries to reconnect the remembered printer without the picker (`navigator.bluetooth.getDevices()`, where Bluefy supports it). Otherwise the POS top bar shows a red **Connect printer** button: one tap after Bluefy was closed. Jobs saved meanwhile wait in the queue and print once connected.
+- Real Grab booking numbers are up to 3 digits; the app accepts 1–12 digits.
 
 ## 2. Business rules
 1. **Channels**: Store and Grab. Toggle switchable any time; menu shows the same clean names, price follows channel. Switching channel with a cart open reprices the cart.
@@ -51,6 +53,8 @@ How it runs:
 11. **Void** (DEFAULT): orders can be voided with a reason (kept, excluded from totals), not deleted.
 12. **Pre-orders**: order may have a pick-up time; the kitchen queue sorts by pick-up time if present, else first-come-first-served.
 12a. **Off-hours orders** (DECIDED Dec 2026): orders on Sundays or outside 12:00–18:00 are allowed silently. The Kyte history has 53 Sunday and 91 off-hours orders. Hours are informational only (dashboards, settlement).
+12b. **POS order saving** (DECIDED, Phase 1): the server re-prices every order from the database; client prices are display-only. If the total the cashier saw differs (a price changed meanwhile), the save is refused and the menu refreshes. Orders, their lines and the receipt print job are saved in one transaction. The channel stays on the last one used after each order. Staff (not only admin) can void, always with a reason; voids never print.
+12c. **Receipt payment line** (DECIDED): Store receipts say "Cash"; Grab receipts say "Paid via Grab".
 13. **History**: import the Kyte history (12 months) so dashboards have continuity. Mapping is many-to-one: many old Kyte names -> one Product ID (table product_alias).
 
 ## 3. Kitchen Kanban rules
@@ -128,12 +132,12 @@ Phase 0 setup decisions (Dec 2026):
 - The seed also reads workbook sheets. Bio_Waste&Edible_Yield gives yields for lettuce (0.6606), strawberry (0.6252) and mango (0.61). Portion_Qty is listed in the seed report but never auto-applied. The 123-row Product Mapping sheet is the same 61 rows plus blank rows. The workbook "(h)" helper columns are ignored as unreliable.
 
 ## 7. STILL OPEN
-1. ~~Printer test~~ (answered, §6.11). Remaining: confirm the BLE characteristic and chunk settings on the real printer during the spike.
+1. ~~Printer test~~ (answered, §6.11; hardware spike passed, §1a).
 2. ~~Logo~~ (answered, §6.12). A square app icon would look better than the wide logo on the iPad home screen (optional).
 3. ~~Kyte export~~ (answered, §6.13).
 4. **Add-ons list**: names, Store price, Grab price (are add-ons sold on Grab?). Needed Phase 2; can be added later in admin.
 5. **Grab actual deductions**: one Grab payout statement, to calibrate net revenue. Needed Phase 5.
-6. **Which Grab-only/Store-only items**: confirm 8oz Americano (BV016) is Store-only. Needed Phase 1 (default: yes, hidden in Grab mode).
+6. **Which Grab-only/Store-only items**: confirm 8oz Americano (BV016) is Store-only. Built with the default: it shows "Not on Grab" and cannot be added in Grab mode.
 7. **Logo/branding colors and receipt footer text** (e.g. "Thank you!"). Phase 1, minor. The seed defaults the footer to "Thank you!".
 8. **Seed review items** (owner, Phase 2–4). See docs/SEED_REPORT.md:
    - 31 BOM lines have no quantity (Ice in all beverages; Fries/Macaroni/Parmesan/Cheese Sauce in bites)

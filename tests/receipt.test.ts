@@ -18,7 +18,7 @@ describe("layout32", () => {
   it("Grab receipts put GRAB and the GF- number in big text before the order number", () => {
     const blocks = layoutReceipt(sampleReceipt({ ...base, grab: true }));
     const texts = blocks.filter((b) => b.kind === "text");
-    const gfIdx = texts.findIndex((b) => b.kind === "text" && b.text === "GF-123456789");
+    const gfIdx = texts.findIndex((b) => b.kind === "text" && b.text === "GF-128");
     const orderIdx = texts.findIndex((b) => b.kind === "text" && b.text.startsWith("ORDER #"));
     expect(gfIdx).toBeGreaterThan(-1);
     expect(texts[gfIdx]).toMatchObject({ size: "big", bold: true, align: "center" });

@@ -7,7 +7,7 @@ export function sampleReceipt(opts: { grab: boolean; date: string; time: string;
     footer: opts.footer,
     showLogo: true,
     channel: opts.grab ? "grab" : "store",
-    grabRef: opts.grab ? "GF-123456789" : null,
+    grabRef: opts.grab ? "GF-128" : null,
     orderNumber: "007",
     date: opts.date,
     time: opts.time,

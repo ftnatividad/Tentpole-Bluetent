@@ -1,6 +1,6 @@
 import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { db } from "@/server/db/client";
+import { db, type Db } from "@/server/db/client";
 import { printJob, setting } from "@/server/db/schema";
 import { renderReceipt } from "@/lib/receipt/render";
 import type { ReceiptModel } from "@/lib/receipt/model";
@@ -19,9 +19,17 @@ export async function receiptSettings(): Promise<{ header: string[]; footer: str
   return { header: get("receipt.header", ["58 Siapno Road, Baguio City"]), footer: get("receipt.footer", ["Thank you!"]) };
 }
 
-export async function enqueueReceipt(model: ReceiptModel, kind: "receipt" | "reprint" | "test", orderId: string | null = null) {
+/** db itself or a transaction (so an order and its print job commit together). */
+export type Executor = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+export async function enqueueReceipt(
+  model: ReceiptModel,
+  kind: "receipt" | "reprint" | "test",
+  orderId: string | null = null,
+  exec: Executor = db,
+) {
   const { bytes, previewText } = renderReceipt(model);
-  const [row] = await db
+  const [row] = await exec
     .insert(printJob)
     .values({ kind, orderId, payload: Buffer.from(bytes), previewText })
     .returning({ id: printJob.id, createdAt: printJob.createdAt });

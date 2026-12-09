@@ -47,9 +47,10 @@ Repo root = this folder (`bluetent/`). Node 22+ (installed: Node 26 LTS). Next.j
 - `npm run logo:build` — regenerate receipt logo raster + PWA icons from `assets/logo/receipt logo.png`
 
 ## Code map
-- `src/lib/` pure logic (money, pricing, business dates, settlement, receipt layout/ESC-POS, print agent) — unit-tested
-- `src/server/` server-only: `db/` (Drizzle schema + lazy client), `auth/` (passcode + session), `print/queue.ts`
-- `src/app/` pages + route handlers; `src/proxy.ts` is the passcode gate (admin-only: `/admin`, `/api/admin`)
+- `src/lib/` pure logic (money, pricing, cart, pos-menu, orders/day summary, business dates, settlement, receipt layout/ESC-POS) — unit-tested
+- `src/lib/print/printer-store.ts` the one printer connection per tab (shared by POS, Orders, Printer pages) + agent loop
+- `src/server/` server-only: `db/` (Drizzle schema + lazy client), `auth/`, `menu.ts` (menu + price book), `orders.ts` (create/void/reprint/day), `print/queue.ts`, `http.ts` (route wrapper; throw `HttpError` from `errors.ts` for staff-visible errors)
+- `src/app/` pages (`/pos`, `/orders`, `/print-agent`, `/admin`) + route handlers (`/api/menu`, `/api/orders`, `/api/orders/void|reprint`, `/api/print-jobs/*`); `src/proxy.ts` is the passcode gate (admin-only: `/admin`, `/api/admin`)
 - `scripts/seed/` seed (pure `build.ts` → `write.ts`); `scripts/logo-to-raster.ts`
 
 ## Working agreements

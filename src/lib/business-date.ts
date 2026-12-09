@@ -46,6 +46,25 @@ export function manilaMidnightUtc(iso: string): Date {
   return new Date(Date.UTC(y, m - 1, d, 0, 0, 0) - 8 * 60 * 60 * 1000);
 }
 
+const clockFmt = new Intl.DateTimeFormat("en-GB", {
+  timeZone: STORE_TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Manila wall-clock time "HH:MM" for an instant. */
+export function manilaClock(instant: Date): string {
+  return clockFmt.format(instant);
+}
+
+/** The instant of "HH:MM" Manila time on a business date (pre-order pick-up times). */
+export function manilaInstant(iso: string, hhmm: string): Date {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hhmm);
+  if (!m) throw new Error(`Invalid time: ${hhmm}`);
+  return new Date(manilaMidnightUtc(iso).getTime() + (Number(m[1]) * 60 + Number(m[2])) * 60_000);
+}
+
 /** Zero-padded daily order number for display/receipt: 7 -> "007". */
 export function formatDailyNumber(n: number): string {
   if (!Number.isSafeInteger(n) || n <= 0) throw new Error(`Invalid daily number ${n}`);

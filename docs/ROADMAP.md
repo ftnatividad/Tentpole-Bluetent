@@ -5,24 +5,26 @@ Order is chosen so the POS is usable as early as possible (the old POS, Kyte, no
 ## Phase 0 — Foundations (1–2 sessions)
 - [x] Get owner's printer test result → Target A (direct BLE via Bluefy), recorded in DECISIONS.md §1a
 - [x] Create repo (git init in bluetent/), Next.js 16 app, Drizzle, `.env.example`
-- [ ] **Owner:** create Supabase dev project + GitHub repo + Vercel project; fill `.env.local` and Vercel env vars; run `npm run db:migrate` and `npm run db:seed`; deploy to Vercel
+- [x] **Owner:** create Supabase dev project + GitHub repo + Vercel project; fill `.env.local` and Vercel env vars; run `npm run db:migrate` and `npm run db:seed`; deploy to Vercel
 - [x] Two-passcode gate (staff / admin) + PWA manifest/icons + keep-awake (tested locally)
-- [ ] PWA install on the real iPad Air 3 (Add to Home Screen; check screen stays awake)
+- [x] PWA install on the real iPad Air 3 (owner, Dec 2026)
 - [x] Schema + first migration (`db/migrations/0000_init.sql`)
 - [x] Seed script with dry-run report (docs/SEED_REPORT.md); tested against real /data
-- [ ] Seed applied to the Supabase dev DB (blocked on the owner step above)
+- [x] Seed applied to the Supabase dev DB
 - [x] Printing spike, software side: receipt layout, ESC/POS encoder, logo raster, print_job queue API, `/print-agent` page with Web Bluetooth transport
-- [ ] **Printing spike on hardware**: run the checklist in docs/PRINTER_TEST.md from the real iPad (Bluefy) to the real JP58H; record the results
+- [x] **Printing spike on hardware** (owner, Dec 2026): connect, logo, GF- number, alignment, iPhone→iPad printing pass with default BLE settings. Auto-reconnect after a Bluefy restart did not work (addressed in Phase 1, see DECISIONS §1a)
 - [x] Fill in the Commands section of CLAUDE.md
 
 ## Phase 1 — POS MVP (the "can sell tomorrow" milestone)
-- [ ] Channel toggle (Store/Grab), instant reprice; Grab requires GF- number
-- [ ] Menu grid by category; item opens option picker (Single/Double/…); quantity; cart
-- [ ] Save order (idempotent, client UUID) -> print_job -> receipt prints (GF- number on top for Grab; logo; one copy); daily order number; Sundays closed
-- [ ] Add-ons as separate order lines with fixed prices
-- [ ] Today's orders list: reprint, void with reason
-- [ ] End-of-day summary (total sales, order count, by channel)
-- [ ] Tests for pricing/channel logic. Field test during real service
+- [x] Channel toggle (Store/Grab), instant reprice; Grab requires GF- number (top bar turns green in Grab mode)
+- [x] Menu grid by category; item opens option picker (Single/Double/…); quantity; cart (draft kept on the device if the page reloads)
+- [x] Save order (idempotent, client UUID) -> print_job -> receipt prints; daily order number; server re-prices every order and refuses it if prices changed; off-hours/Sunday orders allowed (§2.12a)
+- [x] Printer connection embedded in the POS/Orders pages on the Bluefy iPad; tries to reconnect the remembered printer by itself; one-tap Connect otherwise
+- [x] Add-ons as separate order lines with fixed prices: supported (an "Add-ons" category appears as soon as BX products exist). **Waiting on the owner's add-ons list** (§7.4); entering them comes with the Phase 2 admin
+- [x] Orders screen: list per day, reprint (marked REPRINT), void with reason
+- [x] End-of-day summary (total sales, order count, average, by channel incl. Grab net, voided count, items sold)
+- [x] Tests for cart, pricing/channel, day summary, receipt; order service checked against the dev DB in a rolled-back transaction
+- [ ] **Owner:** run the Phase 1 checks in docs/PRINTER_TEST.md ("Phase 1 field test") on the iPad + iPhone, then use it during real service
 
 ## Phase 2 — Admin: management edits their own data
 - [ ] Menu items & variants: add/edit/deactivate, photos, sort order, Grab availability; add-ons (BX ids)

@@ -89,20 +89,51 @@ export class WebBluetoothTransport implements PrintTransport {
             optionalServices: KNOWN_PRINTER_SERVICES,
           },
     );
+    const t = WebBluetoothTransport.fromDevice(device, opts, onDisconnect);
+    await t.connect();
+    return t;
+  }
+
+  /** Wraps a device the browser already has permission for (from pick() or navigator.bluetooth.getDevices()). */
+  static fromDevice(device: BluetoothDevice, opts: BleOptions, onDisconnect: () => void): WebBluetoothTransport {
     const t = new WebBluetoothTransport(device, opts);
     t.onDisconnect = onDisconnect;
     device.addEventListener("gattserverdisconnected", () => {
       t.ch = null;
       t.onDisconnect?.();
     });
-    await t.connect();
     return t;
   }
 
-  /** (Re)connects to the already-chosen device; no user tap needed. */
+  /**
+   * Devices this site was allowed to use before (survives a Bluefy restart if the browser supports it).
+   * Returns [] when the browser has no getDevices().
+   */
+  static async rememberedDevices(): Promise<BluetoothDevice[]> {
+    if (!webBluetoothAvailable()) return [];
+    const bt = navigator.bluetooth as Bluetooth & { getDevices?: () => Promise<BluetoothDevice[]> };
+    if (typeof bt.getDevices !== "function") return [];
+    try {
+      return await bt.getDevices();
+    } catch {
+      return [];
+    }
+  }
+
+  get deviceId(): string {
+    return this.device.id;
+  }
+
+  /** (Re)connects to the already-chosen device; no user tap needed. Gives up after 10 s. */
   async connect(): Promise<void> {
     if (!this.device.gatt) throw new Error("Device has no GATT server");
-    const server = await this.device.gatt.connect();
+    const gatt = this.device.gatt;
+    const server = await Promise.race([
+      gatt.connect(),
+      sleep(10_000).then(() => {
+        throw new Error("Printer did not answer (is it on and nearby?)");
+      }),
+    ]);
     const { ch, service } = await findWritable(server);
     this.ch = ch;
     this.diagnostics = {
