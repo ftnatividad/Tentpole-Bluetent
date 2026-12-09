@@ -1,10 +1,9 @@
 # Blue Tent Burgers & Shakes — information system
 
 This folder is the whole app: the POS, the printer page, and later the kitchen screen, admin and dashboard.
-This guide gets it running, first on this PC and then on the internet, step by step. You don't need to be a programmer.
-Copy and paste the commands exactly.
 
-> **Plain-language glossary**
+
+> **glossary**
 > - **Supabase** — the online database: where menus, prices, orders and purchases are stored.
 > - **Vercel** — the online host: it runs the app so the iPad and iPhones can open it with a web address.
 > - **GitHub** — online storage for the app's code. Vercel picks up new versions from it automatically.
