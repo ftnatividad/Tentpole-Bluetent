@@ -16,7 +16,7 @@ async function SignedInAs() {
 const TILES = [
   { href: "/pos", label: "POS", note: "Take orders", ready: true, tone: "bg-store-soft text-store-ink" },
   { href: "/orders", label: "Transactions", note: "Sales by day, week or month · reprint · void", ready: true, tone: "bg-grab-soft text-grab-ink" },
-  { href: "/kitchen", label: "Kitchen", note: "Coming in Phase 3", ready: false, tone: "" },
+  { href: "/kitchen", label: "Kitchen", note: "Cook’s screen: what to make next", ready: true, tone: "bg-warn-soft text-ink" },
   { href: "/print-agent", label: "Printer", note: "Connect the receipt printer", ready: true, tone: "bg-card" },
   { href: "/admin", label: "Admin", note: "Needs admin passcode", ready: true, tone: "bg-card" },
 ];

@@ -22,6 +22,20 @@
       "when": 1796842486981,
       "tag": "0002_new_coffee_grab_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796851943520,
+      "tag": "0003_kitchen",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796851963227,
+      "tag": "0004_kitchen_components_draft",
+      "breakpoints": true
     }
   ]
 }

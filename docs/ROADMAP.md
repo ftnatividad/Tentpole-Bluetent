@@ -41,11 +41,11 @@ Order is chosen so the POS is usable as early as possible (the old POS, Kyte, no
 - [x] Receipt settings: header/footer (4 × 32 chars) with live preview and test print (`/admin/receipt`)
 
 ## Phase 3 — Kitchen Kanban
-- [ ] Kitchen component definitions per variant
-- [ ] Draft component definitions from menu_bom.csv; owner reviews in admin
-- [ ] ONE shared iPad screen: Cook section (component counts, tick off) and Assembler section (build list)
-- [ ] FCFS queue + pre-order pick-up time ordering
-- [ ] Runs on a dedicated tablet; layout can later split across windows
+- [x] Kitchen components (Patty, Bacon, Fries, Box of Fries, Chicken Fries, Tenders, Mac, Chicken Fillet) with counts per menu option, drafted from the BOM by the owner's rules; editable in Admin → Kitchen counts
+- [x] Cook-only screen (`/kitchen`, owner 2026-12: no assembler section): big counters of what is left to make plus drinks; one tap = one made and sent off (oldest order first); Undo; Clear all; "Up next" order list
+- [x] FCFS queue + pre-orders by pick-up time minus 20 min
+- [x] Navigation: POS top-right → Kitchen, Kitchen top-right → POS; Transactions only from Home
+- [ ] **Owner:** check the counts in Admin → Kitchen counts (draft: Chicken Sandwich has 1 Fries), then use the Kitchen screen in service
 
 ## Phase 4 — Purchases & costing
 - [ ] Purchase entry (receipt and wet-market/no-receipt), merchant normalization, Business/Household tag

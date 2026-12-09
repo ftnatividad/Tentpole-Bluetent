@@ -49,10 +49,10 @@ Repo root = this folder (`bluetent/`). Node 22+ (installed: Node 26 LTS). Next.j
 - `npm run brand:build` — regenerate the passcode-screen banner, home logo and home-screen/PWA icons from `assets/logo/`
 
 ## Code map
-- `src/lib/` pure logic (admin helpers: new IDs, price start dates, recipe loop check; money, pricing, cart, pos-menu, orders/day summary, business dates, settlement, receipt layout/ESC-POS) — unit-tested
+- `src/lib/` pure logic (kitchen board/tick queue, admin helpers: new IDs, price start dates, recipe loop check; money, pricing, cart, pos-menu, orders/day summary, business dates, settlement, receipt layout/ESC-POS) — unit-tested
 - `src/lib/print/printer-store.ts` the one printer connection per tab (shared by POS, Orders, Printer pages) + agent loop
 - `src/server/` server-only: `db/` (Drizzle schema + lazy client), `auth/`, `menu.ts` (menu + price book), `orders.ts` (create/void/reprint/day), `admin/` (menu + costing admin services), `print/queue.ts`, `http.ts` (route wrapper; throw `HttpError` from `errors.ts` for staff-visible errors)
-- `src/app/` pages (`/pos`, `/orders` = "Transactions" day/week/month, `/print-agent`, `/admin` hub → `/admin/menu|recipes|ingredients|receipt` with shared kit `src/app/admin/ui.tsx`; shared `HomeButton`, `PrinterBadge` in `src/components/`; theme tokens in `globals.css`) + route handlers (`/api/admin/menu|costing|receipt` — one POST per area with an `action` field, returns fresh data; `/api/menu`, `/api/orders`, `/api/orders/void|reprint`, `/api/print-jobs/*`); `src/proxy.ts` is the passcode gate (admin-only: `/admin`, `/api/admin`)
+- `src/app/` pages (`/pos`, `/orders` = "Transactions" day/week/month, `/kitchen` (cook's counters), `/print-agent`, `/admin` hub → `/admin/menu|recipes|ingredients|kitchen|receipt` with shared kit `src/app/admin/ui.tsx`; shared `HomeButton`, `PrinterBadge` in `src/components/`; theme tokens in `globals.css`) + route handlers (`/api/admin/menu|costing|receipt` — one POST per area with an `action` field, returns fresh data; `/api/kitchen`, `/api/menu`, `/api/orders`, `/api/orders/void|reprint`, `/api/print-jobs/*`); `src/proxy.ts` is the passcode gate (admin-only: `/admin`, `/api/admin`)
 - `scripts/seed/` seed (pure `build.ts` → `write.ts`); `scripts/logo-to-raster.ts`
 
 ## Working agreements

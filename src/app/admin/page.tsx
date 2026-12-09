@@ -8,6 +8,7 @@ const TILES = [
   { href: "/admin/menu", label: "Menu & prices", note: "Items, options, add-ons, Store and Grab prices, On Grab", tone: "bg-store-soft text-store-ink" },
   { href: "/admin/recipes", label: "Recipes", note: "What goes into each menu item, and sub-recipes (sauces, patties…)", tone: "bg-grab-soft text-grab-ink" },
   { href: "/admin/ingredients", label: "Ingredients", note: "Ingredients and packaging: unit and edible yield", tone: "bg-card" },
+  { href: "/admin/kitchen", label: "Kitchen counts", note: "What the cook counts per item: patty, bacon, fries…", tone: "bg-warn-soft text-ink" },
   { href: "/admin/receipt", label: "Receipt", note: "Header and footer text, with a preview", tone: "bg-card" },
 ];
 

@@ -211,7 +211,7 @@ export function Pos() {
         <PrinterBadge />
         <ConnectPrinterPrompt />
         <Link
-          href="/orders"
+          href="/kitchen"
           onClick={(e) => {
             if (!navigator.onLine) {
               e.preventDefault();
@@ -219,7 +219,7 @@ export function Pos() {
             }
           }}
           className="press flex h-12 items-center rounded-full bg-white/20 px-4 font-semibold">
-          Transactions
+          Kitchen
         </Link>
       </header>
       {!online && (

@@ -62,6 +62,7 @@ How it runs:
 13. **History**: import the Kyte history (12 months) so dashboards have continuity. Mapping is many-to-one: many old Kyte names -> one Product ID (table product_alias).
 
 ## 3. Kitchen Kanban rules
+- **Phase 3 as built (owner 2026-12):** the screen is for the **cook only** (no assembler section; the one tablet faces the cook). It shows counters of what is left to make across today's open orders: kitchen components (Patty and Bacon scale with the stack; burger Fries scale only for Burger Fries and Bacon Burger, other burgers 1; Box of Fries for the Box of Fries family; Chicken Fries for Chick n' Fries; Tenders for Chick n' Mac/Fries; Mac; Chicken Fillet) and every drink (the cook makes drinks too). One tap = one unit made and sent off, assigned to the oldest open order that needs it (pre-orders queue at pick-up time minus 20 min); Undo reverses the last tap; Clear all marks everything done. Only progress is stored (`kitchen_progress`); needed amounts come from the order lines, so cancelled/deleted orders drop off. Counts per option live in `variant_kitchen_component` (Admin → Kitchen counts). The original plan below is kept for reference.
 - ONE shared screen (kitchen and assembly share a small space), on the iPad Air 3. Cookable-component counts are the priority display. Sections: **Cook** (e.g. "Patties 6, Bacon 3, Fries 4") and **Assembler** (the item build list per order). Beverages appear in the assembler list only (default).
 - Cook ticks a component as cooked/dispatched; it clears from Cook and the item appears under Assembler; assembler marks item done; order completes when all items done.
 - Component counts come from a kitchen-components definition per variant (see schema). Claude drafts the definitions from data/menu_bom.csv (patty count = stack multiplier, etc.); the owner reviews and corrects them in the admin screen.
@@ -114,7 +115,7 @@ Conventions (DECIDED):
 - `setting(key, jsonb)`: passcode hashes (scrypt), receipt header/footer, hours
 - `import_log`: every change or skip the seed/importers make
 
-Deferred to the Phase 3 migration: `kitchen_component`, `kitchen_task`/progress.
+Phase 3: `kitchen_component(id, name, sort_order, active)`, `variant_kitchen_component(variant_id, component_id, qty)`, `kitchen_progress(order_id → sales_order ON DELETE CASCADE, key = component id or 'drink:<variant>', done)`.
 
 ## 6. Owner answers (resolved) — Dec 2026
 | # | Question | Answer |
