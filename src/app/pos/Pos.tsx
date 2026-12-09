@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ConnectPrinterPrompt } from "@/components/ConnectPrinterPrompt";
 import { HomeButton } from "@/components/HomeButton";
 import { KeepAwake } from "@/components/KeepAwake";
 import { PrinterBadge } from "@/components/PrinterBadge";
@@ -208,6 +209,7 @@ export function Pos() {
         </div>
         <div className="flex-1" />
         <PrinterBadge />
+        <ConnectPrinterPrompt />
         <Link
           href="/orders"
           onClick={(e) => {
