@@ -76,7 +76,7 @@ export function PrintAgent() {
         {p.supported && (
           <p className="mb-3 text-sm text-slate-500">
             The POS page keeps this printer connection, so you can take orders on this iPad and receipts still print. If Bluefy was closed,
-            tap Connect printer once.
+            tap Connect printer once. Still stuck? Tap Forget printer, switch the printer off and on, then Connect printer.
           </p>
         )}
         <div className="flex flex-wrap gap-3">
@@ -86,6 +86,11 @@ export function PrintAgent() {
           <button className={`${btn} bg-sunken`} onClick={() => printer.selectPreview()}>
             Preview only
           </button>
+          {p.label?.startsWith("ble:") && !p.connected && (
+            <button className={`${btn} bg-sunken text-danger`} onClick={() => printer.reset()}>
+              Forget printer
+            </button>
+          )}
           <button className={`${btn} bg-grab text-white`} onClick={() => testPrint(true)}>
             Test print (Grab)
           </button>

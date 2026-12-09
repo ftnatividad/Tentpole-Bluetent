@@ -61,6 +61,11 @@ export class WebBluetoothTransport implements PrintTransport {
   readonly name = "Bluetooth (BLE)";
   private ch: BluetoothRemoteGATTCharacteristic | null = null;
   private onDisconnect: (() => void) | null = null;
+  private connecting: Promise<void> | null = null;
+  private readonly handleDisconnect = () => {
+    this.ch = null;
+    this.onDisconnect?.();
+  };
   diagnostics: BleDiagnostics | null = null;
 
   private constructor(
@@ -98,10 +103,7 @@ export class WebBluetoothTransport implements PrintTransport {
   static fromDevice(device: BluetoothDevice, opts: BleOptions, onDisconnect: () => void): WebBluetoothTransport {
     const t = new WebBluetoothTransport(device, opts);
     t.onDisconnect = onDisconnect;
-    device.addEventListener("gattserverdisconnected", () => {
-      t.ch = null;
-      t.onDisconnect?.();
-    });
+    device.addEventListener("gattserverdisconnected", t.handleDisconnect);
     return t;
   }
 
@@ -124,16 +126,39 @@ export class WebBluetoothTransport implements PrintTransport {
     return this.device.id;
   }
 
-  /** (Re)connects to the already-chosen device; no user tap needed. Gives up after 10 s. */
-  async connect(): Promise<void> {
+  /**
+   * (Re)connects to the already-chosen device; no user tap needed. Gives up after 10 s and then cancels the
+   * pending attempt, so stale connection attempts never pile up in the Bluetooth stack.
+   * Concurrent callers share one attempt.
+   */
+  connect(): Promise<void> {
+    if (this.isConnected()) return Promise.resolve();
+    this.connecting ??= this.doConnect().finally(() => {
+      this.connecting = null;
+    });
+    return this.connecting;
+  }
+
+  private async doConnect(): Promise<void> {
     if (!this.device.gatt) throw new Error("Device has no GATT server");
     const gatt = this.device.gatt;
-    const server = await Promise.race([
-      gatt.connect(),
-      sleep(10_000).then(() => {
-        throw new Error("Printer did not answer (is it on and nearby?)");
-      }),
-    ]);
+    let timedOut = false;
+    const server = gatt.connected
+      ? gatt
+      : await Promise.race([
+          gatt.connect(),
+          sleep(10_000).then(() => {
+            timedOut = true;
+            throw new Error("Printer did not answer (is it on and nearby?)");
+          }),
+        ]).catch((err) => {
+          if (timedOut) {
+            try {
+              gatt.disconnect(); // cancel the attempt still pending in the browser
+            } catch {}
+          }
+          throw err;
+        });
     const { ch, service } = await findWritable(server);
     this.ch = ch;
     this.diagnostics = {
@@ -164,8 +189,14 @@ export class WebBluetoothTransport implements PrintTransport {
     }
   }
 
-  disconnect(): void {
+  /** Stops listening to this device without dropping the Bluetooth link (another transport takes it over). */
+  detach(): void {
     this.onDisconnect = null;
+    this.device.removeEventListener("gattserverdisconnected", this.handleDisconnect);
+  }
+
+  disconnect(): void {
+    this.detach();
     this.device.gatt?.disconnect();
     this.ch = null;
   }

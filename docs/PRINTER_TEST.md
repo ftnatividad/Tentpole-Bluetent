@@ -67,7 +67,7 @@ On the counter iPad, open the app in **Bluefy** → **POS**. On an iPhone, open 
 
 1. iPad top bar: tap **Connect printer** if it is red, pick JP58H-UB. It should turn to "Printer ready".
 2. Close Bluefy completely and open it again → POS. Does it say "Printer ready" (or "Reconnecting…" then ready) by itself, or do you need to tap Connect printer? Either is OK; note which.
-3. Store order on the iPad: add a Triple burger (option picker), 2 shakes → **Save & print**. Receipt prints once, says "Cash".
+3. Store order on the iPad: add a Triple burger (option picker), 2 shakes → **Save \& print**. Receipt prints once, says "Cash".
 4. Tap **Grab**: the bar turns green and the prices change. The 8oz Americano shows "Not on Grab". Saving without a GF- number is blocked. Enter 3 digits → save → big GF- number on top, "Paid via Grab".
 5. From the iPhone, save an order → it prints at the iPad.
 6. **Orders**: tap an order → **Reprint** (prints "REPRINT") and **Void…** with a reason → it shows VOIDED and leaves the totals.
@@ -75,13 +75,13 @@ On the counter iPad, open the app in **Bluefy** → **POS**. On an iPhone, open 
 
 |Phase 1 check|Result|Notes|
 |-|-|-|
-|1 Connect from POS|||
-|2 After Bluefy restart (auto / one tap)|||
-|3 Store order prints|||
-|4 Grab mode, GF- required, prices|||
-|5 iPhone order prints at iPad|||
-|6 Reprint + void|||
-|7 No connection → save once|||
+|1 Connect from POS|pass|iPhone to iPad success|
+|2 After Bluefy restart (auto / one tap)|fail|not only does it not auto connect, it fails to connect at all through manual setting. the only way to connect the printer is to have Bluefy running then restart the printer. one instance where it repeatedly connected and disconnected on its own. tapping the reconnect while at the ordering screen seemed to not do anything, but then again, even tapping and attempting reconnection through the printer screen did not fix it. a hard restart on the printer and app only fixes it, but even that is not 100%.|
+|3 Store order prints|pass with issues|as long as the printer is connected, it is successful. However the connectivity may have seem to gotten worse compared to the previous live release.|
+|4 Grab mode, GF- required, prices|pass|working|
+|5 iPhone order prints at iPad|pass|working|
+|6 Reprint + void|pass with issues|as long as the connectivity issues are absent and |
+|7 No connection → save once|fail|switching wifi off then punching in through the iPad did not save the order, but kept the punched items in the checkout window. tapping on the home button while disconnected seemingly crashes Bluefy. a hard restart and reconnect shows the punched orders in checkout, not cleared cart, nor not in saved transactions.|
 
 ## What the results mean
 

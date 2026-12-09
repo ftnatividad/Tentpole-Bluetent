@@ -238,6 +238,18 @@ export async function voidOrder(id: string, reason: string): Promise<OrderView> 
   return order;
 }
 
+/**
+ * Removes an order entered by mistake (duplicate, wrong items, test) from the database entirely:
+ * its lines (cascade) and print jobs go with it. Its daily number is not reused.
+ */
+export async function deleteOrder(id: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.delete(printJob).where(eq(printJob.orderId, id));
+    const gone = await tx.delete(salesOrder).where(eq(salesOrder.id, id)).returning({ id: salesOrder.id });
+    if (gone.length === 0) throw new HttpError(404, "Order not found (already removed?)");
+  });
+}
+
 export async function reprintOrder(id: string) {
   const order = await getOrder(id);
   if (!order) throw new HttpError(404, "Order not found");

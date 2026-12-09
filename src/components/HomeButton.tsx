@@ -1,10 +1,22 @@
+"use client";
+
 import Link from "next/link";
 
 /** The one Home button used on every screen (POS, Transactions, Printer, Admin). */
 export function HomeButton({ tone = "light" }: { tone?: "light" | "onColor" }) {
   const look = tone === "onColor" ? "bg-white/20 text-white active:bg-white/30" : "bg-sunken text-ink active:bg-line";
   return (
-    <Link href="/" aria-label="Home" className={`press flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${look}`}>
+    <Link
+      href="/"
+      aria-label="Home"
+      onClick={(e) => {
+        // Leaving the page with no internet can crash Bluefy; stay put until the connection is back.
+        if (!navigator.onLine) {
+          e.preventDefault();
+          alert("No internet connection. Stay on this screen until it is back.");
+        }
+      }}
+      className={`press flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${look}`}>
       <HomeIcon className="h-7 w-7" />
     </Link>
   );

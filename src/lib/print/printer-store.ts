@@ -29,7 +29,8 @@ export interface PrinterState {
 
 const OPTS_KEY = "bt.bleOptions";
 const DEVICE_KEY = "bt.printerDeviceId";
-const RECONNECT_MS = 5000;
+/** Retry delays while the printer is unreachable: quick at first, then every 20 s. */
+const RECONNECT_DELAYS_MS = [3000, 5000, 10_000, 20_000];
 
 function loadOpts(): BleOptions {
   try {
@@ -54,7 +55,8 @@ const SERVER_STATE: PrinterState = {
 let state: PrinterState | null = null;
 let transport: PrintTransport | null = null;
 let stopAgent: (() => void) | null = null;
-let reconnectTimer: ReturnType<typeof setInterval> | null = null;
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let reconnecting = false;
 let autoTried = false;
 const listeners = new Set<() => void>();
 
@@ -70,7 +72,7 @@ function set(patch: Partial<PrinterState>) {
 
 function describe(t: WebBluetoothTransport): string | null {
   const d = t.diagnostics;
-  return d ? `${d.deviceName} Â· service ${d.service} Â· characteristic ${d.characteristic} Â· ${d.withoutResponse ? "write without response" : "write with response"}` : null;
+  return d ? `${d.deviceName} · service ${d.service} · characteristic ${d.characteristic} · ${d.withoutResponse ? "write without response" : "write with response"}` : null;
 }
 
 function ensureAgent() {
@@ -85,29 +87,34 @@ function ensureAgent() {
 }
 
 function stopReconnect() {
-  if (reconnectTimer) clearInterval(reconnectTimer);
+  if (reconnectTimer) clearTimeout(reconnectTimer);
   reconnectTimer = null;
+  reconnecting = false;
 }
 
-/** Keeps trying the chosen printer every 5 s (printer switched off, out of range, Bluefy just reopened). */
+/**
+ * Keeps trying the chosen printer (switched off, out of range, Bluefy just reopened). One attempt at a time;
+ * each attempt that times out is cancelled before the next, and the wait grows to 20 s.
+ */
 function startReconnect() {
-  if (reconnectTimer || !(transport instanceof WebBluetoothTransport)) return;
+  if (reconnecting || !(transport instanceof WebBluetoothTransport)) return;
   const t = transport;
-  let busy = false;
+  reconnecting = true;
+  let n = 0;
   const attempt = async () => {
-    if (busy || transport !== t) return;
-    busy = true;
+    reconnectTimer = null;
+    if (!reconnecting || transport !== t) return;
     try {
       await t.connect();
+      if (transport !== t) return;
       stopReconnect();
       set({ connected: true, status: "Ready — waiting for orders", diag: describe(t), lastError: null });
     } catch {
-      set({ connected: false, status: "Printer not reachable — retrying…" });
-    } finally {
-      busy = false;
+      if (!reconnecting || transport !== t) return;
+      set({ connected: false, status: "Printer not reachable — retrying… (or tap Connect printer)" });
+      reconnectTimer = setTimeout(attempt, RECONNECT_DELAYS_MS[Math.min(n++, RECONNECT_DELAYS_MS.length - 1)]);
     }
   };
-  reconnectTimer = setInterval(attempt, RECONNECT_MS);
   void attempt();
 }
 
@@ -117,8 +124,10 @@ function onBleDisconnect() {
 }
 
 function adoptBle(t: WebBluetoothTransport) {
-  transport?.disconnect();
   stopReconnect();
+  // Same physical printer (e.g. picked again after Bluefy reopened): hand the link over, never drop it.
+  if (transport instanceof WebBluetoothTransport && transport.deviceId === t.deviceId) transport.detach();
+  else transport?.disconnect();
   transport = t;
   localStorage.setItem(DEVICE_KEY, t.deviceId);
   set({ hasTarget: true, label: t.target });
@@ -136,6 +145,8 @@ export const printer = {
   /** Opens the Bluetooth picker. Must run from a tap. */
   async connect() {
     set({ lastError: null });
+    // Pause background retries so they cannot interfere with the picker's connection.
+    stopReconnect();
     try {
       const t = await WebBluetoothTransport.pick(current().opts, onBleDisconnect);
       adoptBle(t);
@@ -143,7 +154,17 @@ export const printer = {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (!/cancel/i.test(msg)) set({ lastError: msg });
+      if (transport instanceof WebBluetoothTransport && !transport.isConnected()) startReconnect();
     }
+  },
+
+  /** Forgets the current printer completely (use when it is stuck), then Connect printer starts fresh. */
+  reset() {
+    stopReconnect();
+    transport?.disconnect();
+    transport = null;
+    localStorage.removeItem(DEVICE_KEY);
+    set({ hasTarget: false, connected: false, label: null, diag: null, lastError: null, status: "Not connected" });
   },
 
   /** Reconnects to the printer used last time without the picker, where the browser allows it. */

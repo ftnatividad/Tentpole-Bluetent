@@ -5,7 +5,7 @@ import { HomeButton } from "@/components/HomeButton";
 import { PrinterBadge } from "@/components/PrinterBadge";
 import { addDays, addMonths, businessDateOf, dayOfWeek, monthRange, parseIsoDate, weekStart } from "@/lib/business-date";
 import { formatPHP } from "@/lib/money";
-import { afterGrabCommission, GRAB_COMMISSION_PCT, VOID_REASONS, type DaySummary, type DayTotals, type OrderView } from "@/lib/orders";
+import { afterGrabCommission, GRAB_COMMISSION_PCT, CANCELLED_REASON, type DaySummary, type DayTotals, type OrderView } from "@/lib/orders";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -64,7 +64,7 @@ export function Orders() {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [voiding, setVoiding] = useState<OrderView | null>(null);
-  const [reason, setReason] = useState("");
+  const [voidKind, setVoidKind] = useState<"cancelled" | "mistake" | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const { from, to } = rangeOf(period);
@@ -115,12 +115,21 @@ export function Orders() {
     if (await post("/api/orders/reprint", { id: o.id })) setNotice(`Reprint of #${o.number} sent to printer`);
   }
 
+  function closeVoid() {
+    setVoiding(null);
+    setVoidKind(null);
+  }
+
   async function confirmVoid() {
-    if (!voiding || !reason.trim()) return;
-    if (await post("/api/orders/void", { id: voiding.id, reason })) {
-      setNotice(`Order #${voiding.number} voided`);
-      setVoiding(null);
-      setReason("");
+    if (!voiding || !voidKind) return;
+    const ok =
+      voidKind === "cancelled"
+        ? await post("/api/orders/void", { id: voiding.id, reason: CANCELLED_REASON })
+        : await post("/api/orders/delete", { id: voiding.id });
+    if (ok) {
+      setNotice(voidKind === "cancelled" ? `Order #${voiding.number} marked cancelled` : `Order #${voiding.number} removed`);
+      setOpen(null);
+      closeVoid();
     }
   }
 
@@ -219,9 +228,9 @@ export function Orders() {
             {current.orders.length === 0 && <p className="p-5 text-muted">No orders on this day.</p>}
             <ul className="divide-y divide-line">
               {current.orders.map((o) => (
-                <li key={o.id} className={`p-4 ${o.status === "voided" ? "text-slate-400" : ""}`}>
+                <li key={o.id} className={`p-4 ${o.status === "voided" ? "opacity-50" : ""}`}>
                   <button className="flex w-full items-center gap-3 text-left" onClick={() => setOpen(open === o.id ? null : o.id)}>
-                    <span className={`text-2xl font-bold ${o.status === "voided" ? "line-through" : ""}`}>#{o.number}</span>
+                    <span className={`w-12 shrink-0 text-base font-semibold text-muted ${o.status === "voided" ? "line-through" : ""}`}>#{o.number}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block">
                         {o.time}
@@ -237,7 +246,7 @@ export function Orders() {
                     <span className="text-right">
                       <span className={`block text-lg font-bold ${o.status === "voided" ? "line-through" : ""}`}>{formatPHP(o.subtotalCents)}</span>
                       <span className={`block text-xs ${o.print?.status === "failed" ? "font-bold text-danger" : "text-muted"}`}>
-                        {o.status === "voided" ? "voided" : o.print ? PRINT_LABEL[o.print.status] : ""}
+                        {o.status === "voided" ? "cancelled" : o.print ? PRINT_LABEL[o.print.status] : ""}
                       </span>
                     </span>
                   </button>
@@ -255,7 +264,7 @@ export function Orders() {
                           ))}
                         </tbody>
                       </table>
-                      {o.status === "voided" && <p className="text-sm text-danger">Voided: {o.voidReason}</p>}
+                      {o.status === "voided" && <p className="text-sm text-danger">Cancelled — not counted in sales ({o.voidReason})</p>}
                       {o.print?.status === "failed" && o.print.error && <p className="text-sm text-danger">Printer: {o.print.error}</p>}
                       {o.expectedSettlementDate && <p className="text-sm text-muted">Grab pays out by {o.expectedSettlementDate}</p>}
                       <div className="flex gap-2">
@@ -292,26 +301,31 @@ export function Orders() {
       )}
 
       {voiding && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 sm:items-center" onClick={() => setVoiding(null)}>
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 sm:items-center" onClick={closeVoid}>
           <div className="w-full max-w-md space-y-3 rounded-t-4xl bg-card p-5 sm:rounded-4xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-xl font-bold">
-              Void order #{voiding.number} ({formatPHP(voiding.subtotalCents)})?
+              Void order #{voiding.number} ({formatPHP(voiding.subtotalCents)})
             </h3>
-            <p className="text-sm text-muted">The order is kept for the record but removed from all totals. Choose or type a reason:</p>
-            <div className="grid grid-cols-2 gap-2">
-              {VOID_REASONS.map((r) => (
-                <button key={r} onClick={() => setReason(r)} className={`press min-h-12 rounded-2xl p-2 text-sm font-semibold ${reason === r ? "bg-danger-soft text-danger" : "bg-sunken"}`}>
-                  {r}
-                </button>
-              ))}
-            </div>
-            <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="Reason" className="h-12 w-full rounded-2xl bg-sunken px-4" />
-            <div className="flex gap-2">
-              <button onClick={() => setVoiding(null)} className="press h-14 flex-1 rounded-full bg-sunken font-semibold">
-                Cancel
+            <button
+              onClick={() => setVoidKind("cancelled")}
+              className={`press block w-full rounded-3xl p-4 text-left ${voidKind === "cancelled" ? "bg-danger-soft ring-2 ring-danger" : "bg-sunken"}`}
+            >
+              <span className="block font-bold">Customer cancelled</span>
+              <span className="text-sm text-muted">Stays in the list, struck out. Not counted in sales.</span>
+            </button>
+            <button
+              onClick={() => setVoidKind("mistake")}
+              className={`press block w-full rounded-3xl p-4 text-left ${voidKind === "mistake" ? "bg-danger-soft ring-2 ring-danger" : "bg-sunken"}`}
+            >
+              <span className="block font-bold">Entered by mistake</span>
+              <span className="text-sm text-muted">Duplicate, wrong or test order. Deleted completely — this cannot be undone.</span>
+            </button>
+            <div className="flex gap-2 pt-1">
+              <button onClick={closeVoid} className="press h-14 flex-1 rounded-full bg-sunken font-semibold">
+                Keep order
               </button>
-              <button disabled={!reason.trim() || busy} onClick={confirmVoid} className="press h-14 flex-1 rounded-full bg-danger font-bold text-white disabled:opacity-40">
-                Void order
+              <button disabled={!voidKind || busy} onClick={confirmVoid} className="press h-14 flex-1 rounded-full bg-danger font-bold text-white disabled:opacity-40">
+                {voidKind === "mistake" ? "Delete order" : "Void order"}
               </button>
             </div>
           </div>

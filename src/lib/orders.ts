@@ -28,7 +28,8 @@ export interface OrderView {
   print: { status: "queued" | "claimed" | "done" | "failed"; error: string | null } | null;
 }
 
-export const VOID_REASONS = ["Customer cancelled", "Wrong order entered", "Duplicate order", "Test order"] as const;
+/** The one void reason kept on record. A cancelled order stays (struck out) and leaves the totals. */
+export const CANCELLED_REASON = "Customer cancelled";
 
 export function orderReceipt(o: OrderView, settings: { header: string[]; footer: string[] }, isReprint: boolean): ReceiptModel {
   return {

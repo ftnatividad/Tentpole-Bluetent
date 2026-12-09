@@ -25,8 +25,11 @@ export default function Home() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 p-6">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-mark.png" alt="Blue Tent" className="h-14 rounded-2xl" />
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-mark.png?v=crown" alt="" className="h-14 w-14" />
+          <span className="text-2xl font-bold tracking-tight">Blue Tent</span>
+        </div>
         <Suspense fallback={null}>
           <SignedInAs />
         </Suspense>

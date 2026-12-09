@@ -26,7 +26,9 @@ Order is chosen so the POS is usable as early as possible (the old POS, Kyte, no
 - [x] Tests for cart, pricing/channel, day summary, receipt; order service checked against the dev DB in a rolled-back transaction
 - [x] Owner UI review (2026-12): warm/pastel theme, picker stays open for repeat taps, Transactions screen (day/week/month, Grab shown after 23% commission), beverage option groups + 7 new drinks, Chick n' renames, passcode banner + home-screen icon
 - [x] Grab prices for Mocha Latte, Choco Banana, Banana Frappe, Avocado Frappe (₱130 / ₱155 / ₱155 / ₱155)
-- [ ] **Owner:** run the Phase 1 checks in docs/PRINTER_TEST.md ("Phase 1 field test") on the iPad + iPhone, then use it during real service
+- [x] **Owner:** Phase 1 field test run (Dec 2026) — results in docs/PRINTER_TEST.md
+- [x] Field-test fixes: void = "Customer cancelled" (kept, struck out) or "Entered by mistake" (deleted); smaller order numbers; reconnect no longer drops the printer when it is picked again after a Bluefy restart, stale connection attempts are cancelled, "Forget printer" button; POS shows a no-internet banner and Home/Transactions stay put while offline (leaving the page offline crashed Bluefy)
+- [ ] **Owner:** re-run Phase 1 checks 2, 3, 6 and 7 in docs/PRINTER_TEST.md on the new version
 
 ## Phase 2 — Admin: management edits their own data
 - [x] Menu items & options: add/edit/hide, sort order (↑/↓), On Grab; add-ons (BX ids); product IDs assigned automatically, never changed (`/admin/menu`)

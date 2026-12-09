@@ -43,6 +43,17 @@ export function Pos() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [cash, setCash] = useState("");
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
   const grabInput = useRef<HTMLInputElement>(null);
 
   const loadMenu = useCallback(async () => {
@@ -189,10 +200,23 @@ export function Pos() {
         </div>
         <div className="flex-1" />
         <PrinterBadge />
-        <Link href="/orders" className="press flex h-12 items-center rounded-full bg-white/20 px-4 font-semibold">
+        <Link
+          href="/orders"
+          onClick={(e) => {
+            if (!navigator.onLine) {
+              e.preventDefault();
+              alert("No internet connection. Stay on this screen until it is back.");
+            }
+          }}
+          className="press flex h-12 items-center rounded-full bg-white/20 px-4 font-semibold">
           Transactions
         </Link>
       </header>
+      {!online && (
+        <p className="bg-warn-soft px-4 py-2 text-center font-semibold text-ink">
+          No internet — orders cannot be saved right now. Keep adding items; tap Save when the connection is back.
+        </p>
+      )}
 
       <div className="flex min-h-0 flex-1">
         {/* Menu */}
