@@ -2,8 +2,8 @@
  * Builds the on-screen brand images from assets/logo:
  *  - public/brand/banner.png    : "Full Banner 1.png" trimmed to the artwork (passcode screen)
  *  - public/brand/logo-mark.png : "simplified logo 2.png" trimmed (home screen header)
- *  - public/icons/apple-touch-icon.png, icon-192.png, icon-512.png : "simplified logo 2" centred on a black
- *    square (Add to Home Screen icon on iPhone / iPad, PWA icons)
+ *  - public/icons/apple-touch-icon.png, icon-192.png, icon-512.png : "home screen logo.png" (black crown)
+ *    centred on a warm off-white square (Add to Home Screen icon on iPhone / iPad, PWA icons)
  * Run: npm run brand:build   (re-run whenever those logo files change; outputs are committed)
  */
 import fs from "node:fs";
@@ -98,7 +98,44 @@ write("public/brand/banner.png", fitWidth(banner, 1200));
 const mark = trim(read("simplified logo 2.png"), 0.06);
 write("public/brand/logo-mark.png", fitWidth(mark, 480));
 
-for (const [name, size] of [["apple-touch-icon.png", 180], ["icon-192.png", 192], ["icon-512.png", 512]] as const) {
-  const inner = fitWidth(mark, Math.round(size * 0.84));
-  write(`public/icons/${name}`, place(inner, -Math.floor((size - inner.w) / 2), -Math.floor((size - inner.h) / 2), size, size));
+// Home-screen icon: the black crown of "home screen logo.png" (transparent background) on the app's warm
+// off-white. iOS paints transparent icon pixels black, so the background must be solid.
+const ICON_BG = [0xf5, 0xf1, 0xea].map((v) => v / 255);
+const ICON_FG = [0, 0, 0];
+for (const [name, size] of [["apple-touch-icon.png", 180], ["icon-192.png", 192], ["icon-512.png", 512]] as const)
+  write(`public/icons/${name}`, alphaIcon("home screen logo.png", size, 0.62));
+
+/** Draws a transparent-background logo's shape (its alpha) in ICON_FG, centred on an ICON_BG square. */
+function alphaIcon(file: string, size: number, fraction: number): Img {
+  const png = PNG.sync.read(fs.readFileSync(path.join(LOGO_DIR, file)));
+  const alphaAt = (x: number, y: number) => png.data[(Math.min(png.height - 1, Math.max(0, y)) * png.width + Math.min(png.width - 1, Math.max(0, x))) * 4 + 3] / 255;
+  // Bounding box of the opaque artwork.
+  let x0 = png.width, y0 = png.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < png.height; y++)
+    for (let x = 0; x < png.width; x++)
+      if (alphaAt(x, y) > 0.1) {
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  const scale = (size * fraction) / Math.max(bw, bh);
+  const ox = (size - bw * scale) / 2, oy = (size - bh * scale) / 2;
+  const px = new Float32Array(size * size * 3);
+  const SS = 4; // supersampling per axis; bilinear alpha lookup, so upscaling stays smooth
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      let a = 0;
+      for (let sy = 0; sy < SS; sy++)
+        for (let sx = 0; sx < SS; sx++) {
+          const u = (x + (sx + 0.5) / SS - ox) / scale + x0 - 0.5;
+          const v = (y + (sy + 0.5) / SS - oy) / scale + y0 - 0.5;
+          if (u < x0 - 1 || v < y0 - 1 || u > x1 + 1 || v > y1 + 1) continue;
+          const fx = Math.floor(u), fy = Math.floor(v), tx = u - fx, ty = v - fy;
+          a +=
+            alphaAt(fx, fy) * (1 - tx) * (1 - ty) + alphaAt(fx + 1, fy) * tx * (1 - ty) +
+            alphaAt(fx, fy + 1) * (1 - tx) * ty + alphaAt(fx + 1, fy + 1) * tx * ty;
+        }
+      a /= SS * SS;
+      for (let c = 0; c < 3; c++) px[(y * size + x) * 3 + c] = ICON_FG[c] * a + ICON_BG[c] * (1 - a);
+    }
+  return { w: size, h: size, px };
 }

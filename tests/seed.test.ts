@@ -34,11 +34,11 @@ describe("seed plan from real /data", () => {
     });
   }, 60_000);
 
-  it("menu: 68 variants (61 from CSV + 7 added), 56 active, 56 Store and 51 Grab prices", () => {
+  it("menu: 68 variants (61 from CSV + 7 added), 56 active, 56 Store and 55 Grab prices", () => {
     expect(plan.stats.variants).toBe(68);
     expect(plan.stats.activeVariants).toBe(56);
     expect(plan.stats.storePrices).toBe(56);
-    expect(plan.stats.grabPrices).toBe(51);
+    expect(plan.stats.grabPrices).toBe(55);
   });
 
   it("beverages are three option groups: Shake (6), Smoothie (9), Coffee (8)", () => {
@@ -57,7 +57,9 @@ describe("seed plan from real /data", () => {
     }
     expect(price("BV020", "store")).toBe(10000); // Mocha Latte
     expect(price("BV021", "store")).toBe(12000); // Choco Banana
-    expect(price("BV020", "grab")).toBeUndefined(); // no Grab price given yet
+    expect(price("BV020", "grab")).toBe(13000); // Mocha Latte on Grab
+    expect(price("BV023", "grab")).toBe(15500); // Avocado Frappe on Grab
+    expect(plan.variants.find((v) => v.productId === "BV016")?.grabAvailable).toBe(false); // 8oz Americano stays Store-only
   });
 
   it("renames: Chick n' Mac / Chick n' Fries", () => {

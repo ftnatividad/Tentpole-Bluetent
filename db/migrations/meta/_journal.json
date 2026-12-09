@@ -15,6 +15,13 @@
       "when": 1796840474153,
       "tag": "0001_beverage_option_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796842486981,
+      "tag": "0002_new_coffee_grab_prices",
+      "breakpoints": true
     }
   ]
 }

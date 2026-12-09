@@ -73,7 +73,7 @@ How it runs:
 4.3 Beverages (owner, 2026-12): three menu items with options; each option keeps its own product ID and prices.
    - **Shake** BV001/003/005/007/009/011: Strawberry, Mango, Banana, Melon, Avocado, Guyabano — all the same price.
    - **Smoothie** BV002/004/006/008/010/012 + new BV017 Lemon and Mint, BV018 Strawberry Lemon Mint, BV019 Mango Lemon Mint — all the same price (new ones ₱70 Store / ₱90 Grab like the others).
-   - **Coffee** BV013 Vietnamese Iced Coffee, BV014 Iced Spanish Latte, BV015 16oz Americano, BV016 8oz Americano (Store-only, confirmed), + new BV020 Mocha Latte ₱100, BV021 Choco Banana ₱120, BV022 Banana Frappe ₱120, BV023 Avocado Frappe ₱120.
+   - **Coffee** BV013 Vietnamese Iced Coffee, BV014 Iced Spanish Latte, BV015 16oz Americano, BV016 8oz Americano (Store-only, confirmed), + new BV020 Mocha Latte ₱100 / Grab ₱130, BV021 Choco Banana ₱120 / ₱155, BV022 Banana Frappe ₱120 / ₱155, BV023 Avocado Frappe ₱120 / ₱155 (Grab prices given by the owner 2026-12, migration 0002).
    - The new items are not in the source CSV: they live in `scripts/seed/menu-structure.ts` (EXTRA_PRODUCTS) and were applied to the existing database by `db/migrations/0001_beverage_option_groups.sql`. Prices effective 2026-09-20 like the rest of the menu.
 This matches the owner's description: 10 main food items, 9 with option sets. The active menu is exactly the Active rows of data/product_mapping_and_prices.csv (CONFIRMED by owner).
 Discontinued IDs (BG025–BG036) are kept for history only.
@@ -143,8 +143,8 @@ Phase 0 setup decisions (Dec 2026):
 3. ~~Kyte export~~ (answered, §6.13).
 4. **Add-ons list**: names, Store price, Grab price (are add-ons sold on Grab?). Needed Phase 2; can be added later in admin.
 5. **Grab actual deductions**: one Grab payout statement, to calibrate net revenue. Needed Phase 5.
-6. ~~8oz Americano Store-only~~ (confirmed 2026-12). **NEW: Grab prices for Mocha Latte, Choco Banana, Banana Frappe, Avocado Frappe** (BV020–023). Only Store prices were given, so they are Store-only ("Not on Grab") until the owner sets Grab prices (Phase 2 admin, or tell Claude).
-7. ~~Branding colours~~ (2026-12: warm/pastel theme with Blue Tent blue for Store and sage green for Grab; passcode screen uses "Full Banner 1.png", home-screen icon "simplified logo 2.png" via `npm run brand:build`). **Receipt footer text** still open; the seed defaults it to "Thank you!".
+6. ~~8oz Americano Store-only~~ (confirmed 2026-12). ~~Grab prices for the new coffees~~ (given 2026-12, §4.3).
+7. ~~Branding colours~~ (2026-12: warm/pastel theme with Blue Tent blue for Store and sage green for Grab; passcode screen uses "Full Banner 1.png", home-screen icon "home screen logo.png" (black crown on warm off-white) via `npm run brand:build`). **Receipt footer text** still open; the seed defaults it to "Thank you!".
 8. **Seed review items** (owner, Phase 2–4). See docs/SEED_REPORT.md:
    - 31 BOM lines have no quantity (Ice in all beverages; Fries/Macaroni/Parmesan/Cheese Sauce in bites)
    - 9 sub-recipes have blank batch yields; RCP-008/009 have no recipe lines

@@ -33,16 +33,16 @@ export const CATEGORIES = [
 /**
  * Products added after the source data was exported (owner, 2026-12): not in product_mapping_and_prices.csv,
  * so their hand-set prices live here. grabPesos null = Store-only (hidden in Grab mode) until the owner sets one.
- * The same rows are applied to an existing database by db/migrations/0001_beverage_option_groups.sql.
+ * The same rows are applied to an existing database by db/migrations/0001_beverage_option_groups.sql (Grab prices for BV020–023 by 0002_new_coffee_grab_prices.sql).
  */
 export const EXTRA_PRODUCTS: { productId: string; displayName: string; storePesos: number; grabPesos: number | null }[] = [
   { productId: "BV017", displayName: "Lemon and Mint Smoothie", storePesos: 70, grabPesos: 90 },
   { productId: "BV018", displayName: "Strawberry Lemon Mint Smoothie", storePesos: 70, grabPesos: 90 },
   { productId: "BV019", displayName: "Mango Lemon Mint Smoothie", storePesos: 70, grabPesos: 90 },
-  { productId: "BV020", displayName: "Mocha Latte", storePesos: 100, grabPesos: null },
-  { productId: "BV021", displayName: "Choco Banana", storePesos: 120, grabPesos: null },
-  { productId: "BV022", displayName: "Banana Frappe", storePesos: 120, grabPesos: null },
-  { productId: "BV023", displayName: "Avocado Frappe", storePesos: 120, grabPesos: null },
+  { productId: "BV020", displayName: "Mocha Latte", storePesos: 100, grabPesos: 130 },
+  { productId: "BV021", displayName: "Choco Banana", storePesos: 120, grabPesos: 155 },
+  { productId: "BV022", displayName: "Banana Frappe", storePesos: 120, grabPesos: 155 },
+  { productId: "BV023", displayName: "Avocado Frappe", storePesos: 120, grabPesos: 155 },
 ];
 
 /** Owner renames (2026-12) over the CSV's "Standard Product" names. */
