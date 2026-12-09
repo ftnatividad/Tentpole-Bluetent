@@ -1,0 +1,93 @@
+Item ID,Item Name,Ingredient,Brand,Qty per Package,Standard Unit,Category,Active,Edible Yield%
+ING-001,Alaska Evaporated Milk,Evaporated Milk,Alaska,360.0,mL,Raw Ingredient,,1.0
+ING-002,Arabica Coffee,Arabica Coffee,Market,500.0,g,Raw Ingredient,,1.0
+ING-003,Avocado,Avocado,Market,1000.0,g,Raw Ingredient,,
+ING-004,Baguio Coconut Oil 500ml,Cooking Oil,Baguio,500.0,mL,,,1.0
+ING-005,Banana,Banana,Market,1000.0,g,Raw Ingredient,,
+ING-006,Black Pepper 60g,Black Pepper,JMUDS,60.0,g,Raw Ingredient,,1.0
+ING-007,Brown Sugar,Brown Sugar,,1000.0,g,Raw Ingredient,,1.0
+ING-008,Conaprole Full Cream Milk,Full Cream Milk,Conaprole,,mL,Raw Ingredient,,1.0
+ING-009,Crushed Ice,Crushed Ice,Puri Ice,,g,Raw Ingredient,,1.0
+ING-010,Del Monte Elbow Macaroni 1kg,Elbow Macaroni,Del Monte,1000.0,g,Raw Ingredient,,1.0
+ING-011,Del Monte Ketchup 3kg,Ketchup,Del Monte,3000.0,g,Raw Ingredient,,1.0
+ING-012,Del Monte Tomato Paste,Tomato Paste,Del Monte,,g,Raw Ingredient,,1.0
+ING-013,Doreen Condensed Milk 1kg,Condensed Milk,Doreen,1000.0,g,Raw Ingredient,,1.0
+ING-014,Eden Cheese 900g,Cheese,Eden,900.0,g,Raw Ingredient,,1.0
+ING-015,Fry Best Bread Crumbs,Bread Crumbs,,,g,Raw Ingredient,,1.0
+ING-016,Garlic,Garlic,Market,1000.0,g,Raw Ingredient,,
+ING-017,Golden Crown Butter 225g,Butter,Golden Crown,225.0,g,Raw Ingredient,,1.0
+ING-018,Guyabano,Guyabano,Market,1000.0,g,Raw Ingredient,,
+ING-019,Herman Mayonnaise 32oz,Mayonnaise,Herman,907.0,g,Raw Ingredient,,1.0
+ING-020,Jersey Cheese big,Cheese,Jersey,,g,Raw Ingredient,,1.0
+ING-021,Jersey Cheese 165g,Cheese,Jersey,165.0,g,Raw Ingredient,,1.0
+ING-022,Jersey Full Cream Milk 1L,Full Cream Milk,Jersey,1000.0,mL,Raw Ingredient,,1.0
+ING-023,Jersey Full Cream Milk B1T1,Full Cream Milk,Jersey,2000.0,mL,Raw Ingredient,,1.0
+ING-024,Lady's Choice Mayonnaise,Mayonnaise,Lady's Choice,,g,Raw Ingredient,,1.0
+ING-025,Lemon,Lemon,Market,1000.0,g,Raw Ingredient,,
+ING-026,Lettuce,Lettuce,,1000.0,g,Raw Ingredient,,
+ING-027,Magnolia Chicken Breast,Chicken Breast,,1000.0,g,Raw Ingredient,,1.0
+ING-028,Magnolia Chicken Thighs,Chicken Thighs,,1000.0,g,Raw Ingredient,,1.0
+ING-029,Mango,Mango,Market,,g,Raw Ingredient,,
+ING-030,McCain Fries,Fries,McCain,,g,Raw Ingredient,,1.0
+ING-031,McCormick Iodized Salt,Iodized Salt,McCormick,,g,Raw Ingredient,,1.0
+ING-032,McCormick Mustard,Mustard,McCormick,,g,Raw Ingredient,,1.0
+ING-033,Melon,Melon,Market,,g,Raw Ingredient,,
+ING-034,Mother's Best Worcestershire 340mL,Worcestershire,Mother's Best,340.0,mL,Raw Ingredient,,1.0
+ING-035,Nan Yuan Bread Crumbs,Bread Crumbs,,,g,Raw Ingredient,,1.0
+ING-036,Onion,Onion,Market,,g,Raw Ingredient,,
+ING-037,Onion Powder,Onion Powder,Market,,g,Raw Ingredient,,1.0
+ING-038,Parmesan Cheese,Parmesan,,,g,Raw Ingredient,,1.0
+ING-039,Polar Bear Glutinous Rice Flour 500g,Glutinous Rice Flour,Polar Bear,500.0,g,Raw Ingredient,,1.0
+ING-040,Polar Bear Rice Flour 500g,Rice Flour,Polar Bear,500.0,g,Raw Ingredient,,1.0
+ING-041,RAM Sweet Pickle Relish 100g,Pickle Relish,RAM,100.0,g,,,1.0
+ING-042,RAM Tomato Paste 70g,Tomato Paste,RAM,70.0,g,,,1.0
+ING-043,Red Beans,Red Beans,Market,,g,Raw Ingredient,,1.0
+ING-044,Robusta Coffee,Robusta Coffee,Market,500.0,g,Raw Ingredient,,1.0
+ING-045,S&R Mayonnaise 119oz,Mayonnaise,S&R,3374.0,g,Raw Ingredient,,1.0
+ING-046,Salt,Salt,Market,1000.0,g,Raw Ingredient,,1.0
+ING-047,SM Ground Round 1kg,Ground Beef,SM,1000.0,g,Raw Ingredient,,1.0
+ING-048,SMB Bacon 1kg,Bacon,SM,1000.0,g,Raw Ingredient,,1.0
+ING-049,SMB Bread Crumbs,Bread Crumbs,,,g,,,1.0
+ING-050,SMB Fries 1kg,Fries,SM,,g,,,1.0
+ING-051,SMB Fries 2kg,Fries,SM,2000.0,g,Raw Ingredient,,1.0
+ING-052,SMB Pickle Relish 270g,Pickle Relish,SM,270.0,g,Raw Ingredient,,1.0
+ING-053,Strawberry,Strawberry,Market,1000.0,g,Raw Ingredient,,
+ING-054,Tomato,Tomato,,1000.0,g,Raw Ingredient,,
+ING-055,UFC Chili Powder,Chili Powder,UFC,,g,Raw Ingredient,,1.0
+ING-056,UFC Super Fiesta Coconut Oil 1L,Cooking Oil,UFC,1000.0,mL,Raw Ingredient,,1.0
+ING-057,Valley Bread Hamburger Buns,Hamburger Buns,Valley Bread,6.0,piece,Raw Ingredient,,1.0
+ING-058,Valley Bread Hotdog Buns,Hotdog Buns,Valley Bread,5.0,piece,Raw Ingredient,,1.0
+ING-059,White Sugar,White Sugar,,1000.0,g,Raw Ingredient,,1.0
+,,Corriander,,,g,Raw Ingredient,,
+,,Cumin,,,g,Raw Ingredient,,
+,,Dill,,,g,Raw Ingredient,,
+,,Chicken Breast,,,,,,
+,,Chicken Thighs,,,g,Raw Ingredient,,
+,,Hamburger Buns,Victoria's Bakery,,piece,Raw Ingredient,,
+,,Fries,,,,,,
+,Cowhead Full Cream Milk,Full Cream Milk,Cowhead,1000.0,mL,Raw Ingredient,,
+,,Full Cream Milk,Emborg,,mL,Raw Ingredient,,
+,,Cocoa Powder,,,g,Raw Ingredient,,
+PKG-001,,Paper Bag #,,,piece,Packaging,,
+PKG-002,,Paper Bag #10,,,piece,Packaging,,
+PKG-003,,Paper Bag #12,,,piece,Packaging,,
+PKG-004,,Glacine,,,piece,Packaging,,
+PKG-005,,Plastic Cup,,,piece,Packaging,,
+PKG-006,,Plastic Lid,,,piece,Packaging,,
+PKG-007,,Paper Straw,,,piece,Packaging,,
+PKG-008,,Single Carrier,,,piece,Packaging,,
+PKG-009,,Double Carrier,,,piece,Packaging,,
+PKG-010,,Table Napkins,,,piece,Packaging,,
+PKG-011,,Fries Box,,,piece,Packaging,,
+PKG-012,,Spaghetti Box,,,piece,Packaging,,
+PKG-013,,Plastic Fork,,,piece,Packaging,,
+PKG-014,,Scotch Tape,,,piece,Packaging,,
+RCP-001,,Burger Patty,,,g,Recipe,,
+RCP-002,,Cheese Sauce,,,g,Recipe,,
+RCP-003,,Burger Dressing,,,g,Recipe,,
+RCP-004,,Tartar Dressing,,,g,Recipe,,
+RCP-005,,Chili,,,g,Recipe,,
+RCP-006,,Simple Syrup,,,mL,Recipe,,
+RCP-007,,Chocolate Syrup,,,mL,Recipe,,
+RCP-008,,Chicken Tenders,,,g,Recipe,,
+RCP-009,,Chicken Fillet,,,piece,Recipe,,

@@ -1,0 +1,62 @@
+Kyte Item,Standard Product,Product ID,Active,Store Price,Grab Price
+Burger Fries,Burger Fries,BG001,Active,80.0,105.0
+(D) Burger Fries,Double Burger Fries,BG002,Active,140.0,180.0
+(T) Burger Fries,Triple Burger Fries,BG003,Active,195.0,250.0
+(C) Burger Fries,Quadruple Burger Fries,BG004,Active,250.0,320.0
+Bacon Burger,Bacon Burger,BG005,Active,165.0,210.0
+(D) Bacon Burger,Double Bacon Burger,BG006,Active,310.0,395.0
+(T) Bacon Burger,Triple Bacon Burger,BG007,Active,450.0,570.0
+(C) Bacon Burger,Quadruple Bacon Burger,BG008,Active,590.0,750.0
+TLC,TLC,BG009,Active,105.0,135.0
+(D) TLC,Double TLC,BG010,Active,180.0,230.0
+(T) TLC,Triple TLC,BG011,Active,255.0,325.0
+(C) TLC,Quadruple TLC,BG012,Active,330.0,420.0
+BLT Burger,BLT Burger,BG013,Active,190.0,190.0
+(D) BLT Burger,Double BLT Burger,BG014,Active,350.0,350.0
+(T) BLT Burger,Triple BLT Burger,BG015,Active,500.0,500.0
+(C) BLT Burger,Quadruple BLT Burger,BG016,Active,650.0,650.0
+Chili Burger,Chili Burger,BG017,Active,105.0,135.0
+(D) Chili Burger,Double Chili Burger,BG018,Active,180.0,230.0
+(T) Chili Burger,Triple Chili Burger,BG019,Active,255.0,325.0
+(C) Chili Burger,Quadruple Chili Burger,BG020,Active,330.0,420.0
+Chili Bacon Burger,Chili Bacon Burger,BG021,Active,190.0,190.0
+(D) Chili Bacon Burger,Double Chili Bacon Burger,BG022,Active,350.0,350.0
+(T) Chili Bacon Burger,Triple Chili Bacon Burger,BG023,Active,500.0,500.0
+(C) Chili Bacon Burger,Quadruple Chili Bacon Burger,BG024,Active,650.0,650.0
+Bacon Fries,Bacon Fries,BG025,Discontinued,,
+(D) Bacon Fries,Double Bacon Fries,BG026,Discontinued,,
+(T) Bacon Fries,Triple Bacon Fries,BG027,Discontinued,,
+(C) Bacon Fries,Quadruple Bacon Fries,BG028,Discontinued,,
+BLT,BLT,BG029,Discontinued,,
+(D) BLT,Double BLT,BG030,Discontinued,,
+(T) BLT,Triple BLT,BG031,Discontinued,,
+(C) BLT,Quadruple BLT,BG032,Discontinued,,
+Chili Bacon,Chili Bacon,BG033,Discontinued,,
+(D) Chili Bacon,Double Chili Bacon,BG034,Discontinued,,
+(T) Chili Bacon,Triple Chili Bacon,BG035,Discontinued,,
+(C) Chili Bacon,Quadruple Chili Bacon,BG036,Discontinued,,
+Box of Fries,Box of Fries,BB001,Active,80.0,105.0
+Box of Fries with Chili,Box of Fries with Chili,BB002,Active,120.0,155.0
+Box of Fries with Bacon,Box of Fries with Bacon,BB003,Active,160.0,200.0
+Box of Fries with Chili and Bacon,Box of Fries with Chili & Bacon,BB004,Active,190.0,245.0
+Chicken Mac Cheese,Chicken Mac,BB005,Active,110.0,130.0
+(D) Chicken Mac Cheese,Double Chicken Mac,BB006,Active,220.0,260.0
+Chicken Fries,Chicken Fries,BB007,Active,110.0,130.0
+(D) Chicken Fries,Double Chicken Fries,BB008,Active,220.0,260.0
+Chicken sandwich,Chicken Sandwich,BB009,Active,135.0,175.0
+Strawberry Shake,Strawberry Shake,BV001,Active,85.0,110.0
+Strawberry Smoothie,Strawberry Smoothie,BV002,Active,70.0,90.0
+Mango Shake,Mango Shake,BV003,Active,85.0,110.0
+Mango Smoothie,Mango Smoothie,BV004,Active,70.0,90.0
+Banana Shake,Banana Shake,BV005,Active,85.0,110.0
+Banana Smoothie,Banana Smoothie,BV006,Active,70.0,90.0
+Melon Shake,Melon Shake,BV007,Active,85.0,110.0
+Melon Smoothie,Melon Smoothie,BV008,Active,70.0,90.0
+Avocado shake,Avocado Shake,BV009,Active,85.0,110.0
+Avocado smoothie,Avocado Smoothie,BV010,Active,70.0,90.0
+Guyabano Shake,Guyabano Shake,BV011,Active,85.0,110.0
+Guyabano Smoothie,Guyabano Smoothie,BV012,Active,70.0,90.0
+Vietnamese iced coffee,Vietnamese Iced Coffee,BV013,Active,85.0,110.0
+Spanish latte,Iced Spanish Latte,BV014,Active,100.0,130.0
+16oz americano,16oz Americano,BV015,Active,85.0,110.0
+8oz Americano,8oz Americano,BV016,Active,60.0,

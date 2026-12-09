@@ -1,0 +1,10 @@
+SubRecipe ID,SubRecipe Name,Batch Yield,Std Unit,Total Batch Cost,Cost per Gram/mL
+RCP-001,Burger Patty,,g,,
+RCP-002,Cheese Sauce,,g,,
+RCP-003,Burger Dressing,,g,,
+RCP-004,Tartar Dressing,,g,,
+RCP-005,Chili,,g,,
+RCP-006,Simple Syrup,,mL,,
+RCP-007,Chocolate Syrup,,mL,,
+RCP-008,Chicken Tenders,,g,,
+RCP-009,Chicken Fillet,,piece,,

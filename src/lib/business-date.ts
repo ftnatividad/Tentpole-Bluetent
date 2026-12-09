@@ -1,0 +1,53 @@
+/**
+ * Business dates are calendar dates in Asia/Manila (UTC+8, no DST).
+ * Timestamps are stored in UTC; business_date is derived from the instant at insert.
+ */
+export const STORE_TIME_ZONE = "Asia/Manila";
+
+const dateFmt = new Intl.DateTimeFormat("en-CA", {
+  timeZone: STORE_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** ISO calendar date "YYYY-MM-DD" in Manila for the given instant. */
+export function businessDateOf(instant: Date): string {
+  return dateFmt.format(instant);
+}
+
+/** Parse "YYYY-MM-DD" to its parts, validating it. */
+export function parseIsoDate(iso: string): { y: number; m: number; d: number } {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) throw new Error(`Invalid ISO date: ${iso}`);
+  const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const check = new Date(Date.UTC(y, m - 1, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) {
+    throw new Error(`Invalid ISO date: ${iso}`);
+  }
+  return { y, m, d };
+}
+
+/** Day of week for a calendar date: 0 = Sunday … 6 = Saturday. */
+export function dayOfWeek(iso: string): number {
+  const { y, m, d } = parseIsoDate(iso);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+export function addDays(iso: string, days: number): string {
+  const { y, m, d } = parseIsoDate(iso);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+/** The UTC instant of 00:00 Manila time on the given calendar date. */
+export function manilaMidnightUtc(iso: string): Date {
+  const { y, m, d } = parseIsoDate(iso);
+  return new Date(Date.UTC(y, m - 1, d, 0, 0, 0) - 8 * 60 * 60 * 1000);
+}
+
+/** Zero-padded daily order number for display/receipt: 7 -> "007". */
+export function formatDailyNumber(n: number): string {
+  if (!Number.isSafeInteger(n) || n <= 0) throw new Error(`Invalid daily number ${n}`);
+  return String(n).padStart(3, "0");
+}
