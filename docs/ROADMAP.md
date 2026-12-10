@@ -47,6 +47,12 @@ Order is chosen so the POS is usable as early as possible (the old POS, Kyte, no
 - [x] Navigation: POS top-right → Kitchen, Kitchen top-right → POS; Transactions only from Home
 - [ ] **Owner:** check the counts in Admin → Kitchen counts (draft: Chicken Sandwich has 1 Fries), then use the Kitchen screen in service
 
+## v0.5.0 — Tentpole (2026-12-11)
+- [x] App named **Tentpole**; README without setup steps (setup guide in docs/SETUP.md); CHANGELOG.md + version tags per release
+- [x] Home: name beside the logo, striped band, square tiles; Admin → **Back office** button at the bottom
+- [x] Back office → **Analytics** (day/week/month/year, Store/Grab bars by hour/day/month, best sellers)
+- [x] Transactions = today only; "Back to Home" on the passcode screen when the back office asks for the admin passcode
+
 ## Phase 4 — Purchases & costing
 - [ ] Purchase entry (receipt and wet-market/no-receipt), merchant normalization, Business/Household tag
 - [ ] Unit conversion to g/mL/piece; edible yield %; effective ingredient cost with manual override

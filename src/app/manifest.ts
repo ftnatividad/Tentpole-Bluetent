@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Blue Tent Burgers & Shakes",
-    short_name: "Blue Tent",
+    name: "Tentpole",
+    short_name: "Tentpole",
     start_url: "/pos",
     display: "standalone",
     orientation: "any",

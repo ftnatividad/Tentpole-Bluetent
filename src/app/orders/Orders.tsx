@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { HomeButton } from "@/components/HomeButton";
 import { PrinterBadge } from "@/components/PrinterBadge";
-import { addDays, addMonths, businessDateOf, dayOfWeek, monthRange, parseIsoDate, weekStart } from "@/lib/business-date";
+import { businessDateOf, dayOfWeek, parseIsoDate } from "@/lib/business-date";
 import { formatPHP } from "@/lib/money";
 import { afterGrabCommission, GRAB_COMMISSION_PCT, CANCELLED_REASON, type DaySummary, type DayTotals, type OrderView } from "@/lib/orders";
 
@@ -11,41 +11,10 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const PRINT_LABEL: Record<string, string> = { queued: "waiting to print", claimed: "printing…", done: "printed", failed: "print failed" };
 
-type Mode = "day" | "week" | "month";
-interface Period {
-  mode: Mode;
-  /** Any date inside the period. */
-  anchor: string;
-}
-
-function rangeOf(p: Period): { from: string; to: string } {
-  if (p.mode === "day") return { from: p.anchor, to: p.anchor };
-  if (p.mode === "week") {
-    const from = weekStart(p.anchor);
-    return { from, to: addDays(from, 6) };
-  }
-  return monthRange(p.anchor);
-}
-
-const shortDate = (iso: string) => {
-  const { m, d } = parseIsoDate(iso);
-  return `${d} ${MONTHS[m - 1].slice(0, 3)}`;
+const longDate = (iso: string) => {
+  const { y, m, d } = parseIsoDate(iso);
+  return `${DAYS[dayOfWeek(iso)]}, ${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`;
 };
-const longDate = (iso: string) => `${shortDate(iso)} ${parseIsoDate(iso).y}`;
-
-function periodTitle(p: Period, today: string): { title: string; sub: string } {
-  const { from, to } = rangeOf(p);
-  if (p.mode === "day") {
-    const dow = DAYS[dayOfWeek(p.anchor)];
-    return { title: p.anchor === today ? "Today" : p.anchor === addDays(today, -1) ? "Yesterday" : dow, sub: `${dow}, ${longDate(p.anchor)}${dayOfWeek(p.anchor) === 0 ? " · normally closed" : ""}` };
-  }
-  if (p.mode === "week") {
-    const thisWeek = weekStart(today) === from;
-    return { title: thisWeek ? "This week" : `Week of ${shortDate(from)}`, sub: `${shortDate(from)} – ${longDate(to)}` };
-  }
-  const { y, m } = parseIsoDate(from);
-  return { title: monthRange(today).from === from ? "This month" : MONTHS[m - 1], sub: `${MONTHS[m - 1]} ${y}` };
-}
 
 interface Data {
   from: string;
@@ -55,11 +24,9 @@ interface Data {
   days: DayTotals[];
 }
 
-/** Client-only. Sales for a day, week or month: headline total, Store/Grab split, orders (day) or days (week/month). */
+/** Client-only. Today's sales: headline total, Store/Grab split, items sold and the order list (reprint, void). */
 export function Orders() {
   const today = businessDateOf(new Date());
-  const [period, setPeriod] = useState<Period>({ mode: "day", anchor: today });
-  const [picking, setPicking] = useState(false);
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -67,7 +34,9 @@ export function Orders() {
   const [voidKind, setVoidKind] = useState<"cancelled" | "mistake" | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const { from, to } = rangeOf(period);
+  // Transactions = today only; past periods are in Back office → Analytics.
+  const from = today;
+  const to = today;
 
   const load = useCallback(async () => {
     try {
@@ -137,7 +106,6 @@ export function Orders() {
   const s = current?.summary;
   const grabNet = s ? afterGrabCommission(s.grab.salesCents) : 0;
   const total = s ? s.store.salesCents + grabNet : 0;
-  const head = periodTitle(period, today);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -149,17 +117,9 @@ export function Orders() {
       </header>
 
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-5 p-3 pb-10">
-        {/* Period: tap to change day / week / month */}
-        <div className="flex justify-center">
-          <button onClick={() => setPicking(true)} className="press flex flex-col items-center rounded-4xl px-8 py-2 active:bg-sunken">
-            <span className="flex items-center gap-2 text-2xl font-bold">
-              {head.title}
-              <svg viewBox="0 0 20 20" className="h-5 w-5 text-muted" fill="currentColor" aria-hidden>
-                <path d="M5.5 7.5 10 12l4.5-4.5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span className="text-muted">{head.sub}</span>
-          </button>
+        <div className="flex flex-col items-center py-2">
+          <span className="text-2xl font-bold">Today</span>
+          <span className="text-muted">{longDate(today)}</span>
         </div>
 
         {error && <p className="rounded-2xl bg-danger-soft p-4 text-danger">{error}</p>}
@@ -218,9 +178,6 @@ export function Orders() {
             </table>
           </details>
         )}
-
-        {/* Week / month: one row per day, tap to open that day */}
-        {current && !current.orders && <DayBars days={current.days} today={today} onPick={(d) => setPeriod({ mode: "day", anchor: d })} />}
 
         {/* Day: the order list */}
         {current?.orders && (
@@ -287,19 +244,6 @@ export function Orders() {
         {!current && !error && <p className="text-center text-muted">Loading…</p>}
       </main>
 
-      {picking && (
-        <PeriodSheet
-          period={period}
-          today={today}
-          onClose={() => setPicking(false)}
-          onPick={(p) => {
-            setPeriod(p);
-            setOpen(null);
-            setPicking(false);
-          }}
-        />
-      )}
-
       {voiding && (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 sm:items-center" onClick={closeVoid}>
           <div className="w-full max-w-md space-y-3 rounded-t-4xl bg-card p-5 sm:rounded-4xl" onClick={(e) => e.stopPropagation()}>
@@ -332,182 +276,5 @@ export function Orders() {
         </div>
       )}
     </div>
-  );
-}
-
-/** Week / month view: a row per day with a Store + Grab (after commission) bar. Rows double as the data table. */
-function DayBars({ days, today, onPick }: { days: DayTotals[]; today: string; onPick: (date: string) => void }) {
-  const rows = days.map((d) => ({ ...d, grabNet: afterGrabCommission(d.grabCents), total: d.storeCents + afterGrabCommission(d.grabCents) }));
-  const max = Math.max(1, ...rows.map((r) => r.total));
-  return (
-    <section className="rounded-4xl bg-card p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">By day</h2>
-        <div className="flex gap-4 text-sm text-muted">
-          <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-sm bg-chart-store" /> Store
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-sm bg-chart-grab" /> Grab*
-          </span>
-        </div>
-      </div>
-      <ul className="space-y-1">
-        {rows.map((r) => {
-          const future = r.date > today;
-          const closed = dayOfWeek(r.date) === 0;
-          return (
-            <li key={r.date}>
-              <button
-                disabled={future}
-                onClick={() => onPick(r.date)}
-                title={`${DAYS[dayOfWeek(r.date)]} ${r.date}: Store ${formatPHP(r.storeCents)}, Grab* ${formatPHP(r.grabNet)}, ${r.orders} orders`}
-                className="press flex w-full items-center gap-3 rounded-2xl px-2 py-1.5 text-left active:bg-sunken disabled:opacity-40"
-              >
-                <span className={`w-20 shrink-0 text-sm ${closed ? "text-slate-400" : ""}`}>
-                  <span className="font-semibold">{DAYS[dayOfWeek(r.date)].slice(0, 3)}</span> {parseIsoDate(r.date).d}
-                </span>
-                <span className="flex h-5 min-w-0 flex-1 gap-0.5">
-                  {r.storeCents > 0 && <span className="h-full rounded-r-[4px] rounded-l-sm bg-chart-store" style={{ width: `${(r.storeCents / max) * 100}%` }} />}
-                  {r.grabNet > 0 && <span className="h-full rounded-r-[4px] bg-chart-grab" style={{ width: `${(r.grabNet / max) * 100}%` }} />}
-                </span>
-                <span className="w-24 shrink-0 text-right text-sm font-semibold">{r.total ? formatPHP(r.total) : <span className="text-slate-400">—</span>}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-/** Choose a day, a week (Mon–Sun) or a month. */
-function PeriodSheet({ period, today, onClose, onPick }: { period: Period; today: string; onClose: () => void; onPick: (p: Period) => void }) {
-  const [mode, setMode] = useState<Mode>(period.mode);
-  const [view, setView] = useState(monthRange(period.anchor).from); // first day of the month shown
-  const { from: selFrom, to: selTo } = rangeOf(period);
-  const { y, m } = parseIsoDate(view);
-  const thisMonth = monthRange(today).from;
-
-  // Calendar grid: Monday-first weeks covering the shown month.
-  const gridStart = weekStart(view);
-  const { to: monthEnd } = monthRange(view);
-  const weeks: string[][] = [];
-  for (let d = gridStart; d <= monthEnd; d = addDays(d, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(d, i)));
-
-  return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 sm:items-center" onClick={onClose}>
-      <div className="w-full max-w-md rounded-t-4xl bg-card p-5 sm:rounded-4xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex rounded-full bg-sunken p-1" role="radiogroup" aria-label="Show">
-          {(["day", "week", "month"] as const).map((md) => (
-            <button
-              key={md}
-              role="radio"
-              aria-checked={mode === md}
-              onClick={() => setMode(md)}
-              className={`h-11 flex-1 rounded-full font-semibold capitalize transition-colors ${mode === md ? "bg-store text-white" : "text-slate-700"}`}
-            >
-              {md}
-            </button>
-          ))}
-        </div>
-
-        <div className="mb-3 flex flex-wrap gap-2">
-          {mode === "day" && <Chip onClick={() => onPick({ mode: "day", anchor: today })}>Today</Chip>}
-          {mode === "day" && <Chip onClick={() => onPick({ mode: "day", anchor: addDays(today, -1) })}>Yesterday</Chip>}
-          {mode === "week" && <Chip onClick={() => onPick({ mode: "week", anchor: today })}>This week</Chip>}
-          {mode === "week" && <Chip onClick={() => onPick({ mode: "week", anchor: addDays(today, -7) })}>Last week</Chip>}
-          {mode === "month" && <Chip onClick={() => onPick({ mode: "month", anchor: today })}>This month</Chip>}
-          {mode === "month" && <Chip onClick={() => onPick({ mode: "month", anchor: addMonths(thisMonth, -1) })}>Last month</Chip>}
-        </div>
-
-        {mode !== "month" ? (
-          <>
-            <div className="mb-2 flex items-center justify-between">
-              <NavButton label="Previous month" onClick={() => setView(addMonths(view, -1))} dir="left" />
-              <span className="text-lg font-bold">
-                {MONTHS[m - 1]} {y}
-              </span>
-              <NavButton label="Next month" onClick={() => setView(addMonths(view, 1))} dir="right" disabled={view >= thisMonth} />
-            </div>
-            <div className="grid grid-cols-7 text-center text-xs font-semibold text-muted">
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-                <div key={d} className="py-1">
-                  {d}
-                </div>
-              ))}
-            </div>
-            <div className="space-y-1">
-              {weeks.map((wk) => {
-                const weekSelected = period.mode === "week" && mode === "week" && wk[0] === selFrom;
-                return (
-                  <div key={wk[0]} className={`grid grid-cols-7 rounded-full ${weekSelected ? "bg-store-soft" : mode === "week" ? "hover:bg-sunken" : ""}`}>
-                    {wk.map((d) => {
-                      const inMonth = d.slice(0, 7) === view.slice(0, 7);
-                      const future = d > today;
-                      const daySelected = mode === "day" && period.mode === "day" && d === selFrom && d === selTo;
-                      return (
-                        <button
-                          key={d}
-                          disabled={future || (mode === "week" && wk[0] > today)}
-                          onClick={() => onPick({ mode, anchor: d })}
-                          className={`press mx-auto flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30 ${
-                            daySelected ? "bg-store font-bold text-white" : d === today ? "font-bold text-store-ink ring-2 ring-store-soft" : ""
-                          } ${inMonth ? "" : "text-slate-400"}`}
-                        >
-                          {parseIsoDate(d).d}
-                        </button>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="mb-2 flex items-center justify-between">
-              <NavButton label="Previous year" onClick={() => setView(addMonths(view, -12))} dir="left" />
-              <span className="text-lg font-bold">{y}</span>
-              <NavButton label="Next year" onClick={() => setView(addMonths(view, 12))} dir="right" disabled={y >= parseIsoDate(today).y} />
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {MONTHS.map((name, i) => {
-                const first = `${y}-${String(i + 1).padStart(2, "0")}-01`;
-                const selected = period.mode === "month" && selFrom === first;
-                return (
-                  <button
-                    key={name}
-                    disabled={first > today}
-                    onClick={() => onPick({ mode: "month", anchor: first })}
-                    className={`press h-12 rounded-full font-semibold disabled:opacity-30 ${selected ? "bg-store text-white" : "bg-sunken"}`}
-                  >
-                    {name.slice(0, 3)}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Chip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="press h-10 rounded-full bg-store-soft px-4 font-semibold text-store-ink">
-      {children}
-    </button>
-  );
-}
-
-function NavButton({ label, onClick, dir, disabled }: { label: string; onClick: () => void; dir: "left" | "right"; disabled?: boolean }) {
-  return (
-    <button aria-label={label} onClick={onClick} disabled={disabled} className="press flex h-11 w-11 items-center justify-center rounded-full bg-sunken disabled:opacity-30">
-      <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-        <path d={dir === "left" ? "M12 5 7 10l5 5" : "M8 5l5 5-5 5"} stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </button>
   );
 }

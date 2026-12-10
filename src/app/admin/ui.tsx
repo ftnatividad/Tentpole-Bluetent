@@ -11,7 +11,7 @@ export function AdminHeader({ title, back = true, children }: { title: string; b
       <HomeButton />
       {back && (
         <Link href="/admin" className="press flex h-12 items-center rounded-full bg-sunken px-4 font-semibold">
-          ← Admin
+          ← Back office
         </Link>
       )}
       <h1 className="text-2xl font-bold">{title}</h1>

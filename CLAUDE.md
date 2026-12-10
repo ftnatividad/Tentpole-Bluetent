@@ -1,4 +1,4 @@
-# Blue Tent Burgers & Shakes — Information System
+# Tentpole — Blue Tent Burgers & Shakes information system
 
 Bespoke, web-hosted POS + costing/finance dashboard + kitchen Kanban for ONE small restaurant
 (Baguio City, Philippines). Staff/management only. No customer-facing screens. No user accounts (two shared passcodes: staff and admin).
@@ -52,10 +52,11 @@ Repo root = this folder (`bluetent/`). Node 22+ (installed: Node 26 LTS). Next.j
 - `src/lib/` pure logic (kitchen board/tick queue, admin helpers: new IDs, price start dates, recipe loop check; money, pricing, cart, pos-menu, orders/day summary, business dates, settlement, receipt layout/ESC-POS) — unit-tested
 - `src/lib/print/printer-store.ts` the one printer connection per tab (shared by POS, Orders, Printer pages) + agent loop
 - `src/server/` server-only: `db/` (Drizzle schema + lazy client), `auth/`, `menu.ts` (menu + price book), `orders.ts` (create/void/reprint/day), `admin/` (menu + costing admin services), `print/queue.ts`, `http.ts` (route wrapper; throw `HttpError` from `errors.ts` for staff-visible errors)
-- `src/app/` pages (`/pos`, `/orders` = "Transactions" day/week/month, `/kitchen` (cook's counters), `/print-agent`, `/admin` hub → `/admin/menu|recipes|ingredients|kitchen|receipt` with shared kit `src/app/admin/ui.tsx`; shared `HomeButton`, `PrinterBadge` in `src/components/`; theme tokens in `globals.css`) + route handlers (`/api/admin/menu|costing|receipt` — one POST per area with an `action` field, returns fresh data; `/api/kitchen`, `/api/menu`, `/api/orders`, `/api/orders/void|reprint`, `/api/print-jobs/*`); `src/proxy.ts` is the passcode gate (admin-only: `/admin`, `/api/admin`)
+- `src/app/` pages (`/pos`, `/orders` = "Transactions" (today only), `/admin/analytics` (day/week/month/year charts), `/kitchen` (cook's counters), `/print-agent`, `/admin` hub → `/admin/menu|recipes|ingredients|kitchen|receipt` with shared kit `src/app/admin/ui.tsx`; shared `HomeButton`, `PrinterBadge` in `src/components/`; theme tokens in `globals.css`) + route handlers (`/api/admin/menu|costing|receipt` — one POST per area with an `action` field, returns fresh data; `/api/kitchen`, `/api/menu`, `/api/orders`, `/api/orders/void|reprint`, `/api/print-jobs/*`); `src/proxy.ts` is the passcode gate (admin-only: `/admin`, `/api/admin`)
 - `scripts/seed/` seed (pure `build.ts` → `write.ts`); `scripts/logo-to-raster.ts`
 
 ## Working agreements
+- Every release that changes the app gets an entry in `CHANGELOG.md` (Added / Changed / Fixed, plain language), a version bump in `package.json`, and a git tag `vX.Y.Z` pushed with it. Phases bump the minor version, fixes the patch.
 - Start each phase in plan mode; propose, get approval, then build in small vertical slices.
 - Commit often with clear messages. Keep secrets in .env.local only (never commit).
 - When a decision changes, update docs/DECISIONS.md in the same change.

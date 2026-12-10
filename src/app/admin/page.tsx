@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeButton } from "@/components/HomeButton";
 
-export const metadata: Metadata = { title: "Admin · Blue Tent" };
+export const metadata: Metadata = { title: "Back office · Tentpole" };
 
 const TILES = [
+  { href: "/admin/analytics", label: "Analytics", note: "Sales by day, week, month or year, with charts and best sellers", tone: "bg-store text-white" },
   { href: "/admin/menu", label: "Menu & prices", note: "Items, options, add-ons, Store and Grab prices, On Grab", tone: "bg-store-soft text-store-ink" },
   { href: "/admin/recipes", label: "Recipes", note: "What goes into each menu item, and sub-recipes (sauces, patties…)", tone: "bg-grab-soft text-grab-ink" },
   { href: "/admin/ingredients", label: "Ingredients", note: "Ingredients and packaging: unit and edible yield", tone: "bg-card" },
@@ -17,7 +18,7 @@ export default function AdminPage() {
     <main className="mx-auto w-full max-w-3xl flex-1 p-6">
       <header className="mb-6 flex items-center gap-3">
         <HomeButton />
-        <h1 className="text-2xl font-bold">Admin</h1>
+        <h1 className="text-2xl font-bold">Back office</h1>
       </header>
       <div className="grid gap-4 sm:grid-cols-2">
         {TILES.map((t) => (

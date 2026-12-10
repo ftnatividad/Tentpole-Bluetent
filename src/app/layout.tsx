@@ -3,10 +3,10 @@ import { LaunchToPos } from "@/components/LaunchToPos";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Blue Tent POS",
-  description: "Blue Tent Burgers & Shakes — POS, kitchen and admin",
-  applicationName: "Blue Tent",
-  appleWebApp: { capable: true, title: "Blue Tent", statusBarStyle: "default" },
+  title: "Tentpole",
+  description: "Tentpole — POS, kitchen and back office for Blue Tent Burgers & Shakes",
+  applicationName: "Tentpole",
+  appleWebApp: { capable: true, title: "Tentpole", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
