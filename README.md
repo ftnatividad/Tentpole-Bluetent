@@ -1,8 +1,7 @@
 # Tentpole
 
 **Tentpole** is the point-of-sale and back-office system built for **Blue Tent Burgers & Shakes**, a family-run
-burger and shake shop at 58 Siapno Road, Pacdal, Baguio City. It runs in the browser on the shop's iPad and the
-staff's iPhones, and is installed to the home screen like an app.
+burger and shake shop in Baguio City. A browser based app built for tablets and phones.
 
 ## What it does
 
