@@ -1,7 +1,6 @@
 # Changelog
 
-Every release of **Tentpole**, newest first. Each version is also a git tag (`v0.5.0` …) on GitHub.
-Kinds of change: **Added** (new), **Changed** (works differently), **Fixed** (was broken).
+Every release of **Tentpole**, newest first.
 
 ## 0.5.0 — 2026-12-11
 ### Added
