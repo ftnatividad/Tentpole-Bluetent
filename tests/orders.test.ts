@@ -95,6 +95,7 @@ function order(p: Partial<OrderView>): OrderView {
     time: "13:00",
     channel: "store",
     grabRef: null,
+    service: null,
     status: "placed",
     voidReason: null,
     pickupTime: null,

@@ -1,5 +1,5 @@
 import { formatReceiptAmount } from "../money";
-import type { ReceiptModel } from "./model";
+import { SERVICE_LABEL, type ReceiptModel } from "./model";
 
 /**
  * 58 mm printer, Font A: 32 characters per line (16 in double-width).
@@ -84,6 +84,9 @@ export function layoutReceipt(r: ReceiptModel): Block[] {
     out.push(t("GRAB", "big", "center", true));
     out.push(t(r.grabRef, "big", "center", true));
     out.push(rule("="));
+  } else if (r.channel === "store" && r.service) {
+    out.push(t(SERVICE_LABEL[r.service].toUpperCase(), "big", "center", true));
+    out.push(rule("="));
   }
 
   out.push(t(`ORDER #${r.orderNumber}`, "tall", "center", true));
@@ -101,7 +104,14 @@ export function layoutReceipt(r: ReceiptModel): Block[] {
     });
   }
   out.push(rule());
-  out.push(t(leftRight("TOTAL", `P${formatReceiptAmount(r.totalCents)}`, COLS), "tall", "left", true));
+  // Total in double width + double height (16 wide characters) so the amount is spaced out and easy to read.
+  const amount = `P${formatReceiptAmount(r.totalCents)}`;
+  const half = COLS / 2;
+  if (amount.length + 6 <= half) out.push(t(leftRight("TOTAL", amount, half), "big", "left", true));
+  else {
+    out.push(t("TOTAL", "tall", "left", true));
+    out.push(t(amount, "big", "right", true));
+  }
   out.push(t(`${r.lines.reduce((a, l) => a + l.qty, 0)} item(s)  -  ${r.channel === "grab" ? "Paid via Grab" : "Cash"}`));
   out.push(rule());
   for (const f of r.footer) for (const line of wrap(f, COLS)) out.push(t(line, "normal", "center"));

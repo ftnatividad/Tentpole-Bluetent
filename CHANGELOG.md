@@ -2,6 +2,12 @@
 
 Every release of **Tentpole**, newest first.
 
+## 0.5.1 — 2026-12-12 · Receipt revisions
+### Added
+- Store mode: optional **Dine-in / Take-out** choice on the POS, in the same spot as Grab's GF- number. When ticked it prints big at the top of the receipt (where Grab receipts show GF-); tap again to untick. Not ticked = receipt unchanged. Also shown in Transactions.
+### Changed
+- The receipt **TOTAL** now prints double width and double height, so the amount is larger and spaced out (very large amounts move to their own line).
+
 ## 0.5.0 — 2026-12-11
 ### Added
 - The software is now called **Tentpole** (home screen, tab title, README).

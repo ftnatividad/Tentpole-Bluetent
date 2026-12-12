@@ -88,3 +88,27 @@ describe("escpos", () => {
     expect(/^[\x00-\x7F]*$/.test(previewText)).toBe(true);
   });
 });
+
+describe("receipt total and Dine-in / Take-out (v0.5.1)", () => {
+  const base = sampleReceipt({ grab: false, date: "2026-12-12", time: "13:00", header: [], footer: [] });
+  const textBlocks = (m: typeof base) => layoutReceipt(m).filter((b) => b.kind === "text") as Extract<ReturnType<typeof layoutReceipt>[number], { kind: "text" }>[];
+
+  it("prints the total double width and double height on one 16-character line", () => {
+    const total = textBlocks(base).find((b) => b.text.startsWith("TOTAL"))!;
+    expect(total.size).toBe("big");
+    expect(total.text).toBe("TOTAL" + " ".repeat(16 - 5 - 7) + "P425.00");
+  });
+  it("moves a long amount to its own big line", () => {
+    const b = textBlocks({ ...base, totalCents: 12345600 });
+    expect(b.find((x) => x.text === "TOTAL")!.size).toBe("tall");
+    expect(b.find((x) => x.text === "P123,456.00")).toMatchObject({ size: "big", align: "right" });
+  });
+  it("prints Dine-in / Take-out big where Grab shows GF-, and nothing when not ticked", () => {
+    expect(textBlocks(base).find((b) => b.text === "TAKE-OUT")).toMatchObject({ size: "big", align: "center" });
+    expect(textBlocks({ ...base, service: "dine_in" }).some((b) => b.text === "DINE-IN")).toBe(true);
+    const none = textBlocks({ ...base, service: null }).map((b) => b.text);
+    expect(none.some((x) => x === "DINE-IN" || x === "TAKE-OUT")).toBe(false);
+    const grab = textBlocks({ ...base, channel: "grab", grabRef: "GF-1", service: "dine_in" }).map((b) => b.text);
+    expect(grab).not.toContain("DINE-IN");
+  });
+});

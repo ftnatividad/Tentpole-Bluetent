@@ -10,18 +10,21 @@ import { addToCart, cartItemCount, setLineQty, type CartLine } from "@/lib/cart"
 import { formatPHP, pesosToCents } from "@/lib/money";
 import { menuPriceBook, priceRange, variantIndex, variantPrice, type PosItem, type PosMenu } from "@/lib/pos-menu";
 import { normalizeGrabRef, priceCart, type Channel } from "@/lib/pricing";
+import { SERVICE_LABEL, type ServiceType } from "@/lib/receipt/model";
 
 interface Draft {
   channel: Channel;
   lines: CartLine[];
   grabDigits: string;
+  /** Store only, optional: Dine-in / Take-out (printed big on the receipt). Tap again to untick. */
+  service: ServiceType | null;
   pickupTime: string;
   /** Idempotency key of the order being saved; kept until the save succeeds so retries never double-save. */
   orderId: string | null;
 }
 
 const DRAFT_KEY = "bt.posDraft";
-const EMPTY: Draft = { channel: "store", lines: [], grabDigits: "", pickupTime: "", orderId: null };
+const EMPTY: Draft = { channel: "store", lines: [], grabDigits: "", service: null, pickupTime: "", orderId: null };
 
 function loadDraft(): Draft {
   try {
@@ -145,6 +148,7 @@ export function Pos() {
           id,
           channel: draft.channel,
           grabRef: grab ? draft.grabDigits : null,
+          service: grab ? null : draft.service,
           pickupTime: draft.pickupTime || null,
           lines: draft.lines,
           expectedSubtotalCents: priced.subtotalCents,
@@ -314,6 +318,32 @@ export function Pos() {
                 />
               </div>
             </label>
+          )}
+
+          {!grab && (
+            <div className="mx-3 mt-2 rounded-3xl bg-store-soft p-4">
+              <span className="text-sm font-semibold text-store-ink">Dine-in or take-out (optional)</span>
+              <div className="mt-1 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Dine-in or take-out">
+                {(["dine_in", "take_out"] as const).map((s) => {
+                  const on = draft.service === s;
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => update((d) => ({ ...d, service: d.service === s ? null : s }))}
+                      className={`press flex h-12 items-center justify-center gap-2 rounded-xl text-lg font-bold ${on ? "bg-store text-white" : "bg-card text-ink"}`}
+                    >
+                      <span aria-hidden className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${on ? "border-white" : "border-slate-300"}`}>
+                        {on && <span className="h-2.5 w-2.5 rounded-full bg-white" />}
+                      </span>
+                      {SERVICE_LABEL[s]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           <ul className="flex-1 divide-y divide-line overflow-y-auto px-4">

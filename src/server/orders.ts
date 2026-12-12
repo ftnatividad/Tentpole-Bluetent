@@ -5,6 +5,7 @@ import { businessDateOf, datesBetween, formatDailyNumber, manilaClock, manilaIns
 import { mergeLines } from "@/lib/cart";
 import { dailyTotals, orderReceipt, summarizeDay, type OrderView } from "@/lib/orders";
 import { normalizeGrabRef, priceCart } from "@/lib/pricing";
+import type { ServiceType } from "@/lib/receipt/model";
 import { expectedGrabSettlementDate } from "@/lib/settlement";
 import { db } from "@/server/db/client";
 import { dailyCounter, printJob, salesOrder, salesOrderLine, variant } from "@/server/db/schema";
@@ -17,6 +18,8 @@ export const createOrderSchema = z.object({
   id: z.uuid(),
   channel: z.enum(["store", "grab"]),
   grabRef: z.string().max(20).nullish(),
+  /** Store orders: optional Dine-in / Take-out (printed big on the receipt). Ignored for Grab. */
+  service: z.enum(["dine_in", "take_out"]).nullish(),
   /** Manila "HH:MM" pick-up time (pre-orders), today. */
   pickupTime: z
     .string()
@@ -67,6 +70,7 @@ export async function createOrder(input: CreateOrderInput, now: Date = new Date(
         now,
         channel: input.channel,
         grabRef,
+        service: input.channel === "store" ? (input.service ?? null) : null,
         pickupAt: input.pickupTime ? manilaInstant(businessDate, input.pickupTime) : null,
         subtotalCents: priced.subtotalCents,
         lines: priced.lines.map((l) => ({ ...l, name: names.get(l.variantId) ?? l.variantId })),
@@ -89,6 +93,7 @@ export interface NewOrder {
   now: Date;
   channel: "store" | "grab";
   grabRef: string | null;
+  service?: ServiceType | null;
   pickupAt: Date | null;
   subtotalCents: number;
   lines: { variantId: string; name: string; qty: number; unitPriceCents: number; netUnitPriceCents: number; lineTotalCents: number }[];
@@ -115,6 +120,7 @@ export async function insertOrder(tx: Executor, o: NewOrder): Promise<number> {
       dailyNumber,
       channel: o.channel,
       grabRef: o.grabRef,
+      service: o.service ?? null,
       pickupAt: o.pickupAt,
       subtotalCents: o.subtotalCents,
       expectedSettlementDate: o.channel === "grab" ? expectedGrabSettlementDate(o.businessDate) : null,
@@ -145,6 +151,7 @@ export async function insertOrder(tx: Executor, o: NewOrder): Promise<number> {
     time: manilaClock(o.now),
     channel: o.channel,
     grabRef: o.grabRef,
+    service: o.service ?? null,
     status: "placed",
     voidReason: null,
     pickupTime: o.pickupAt ? manilaClock(o.pickupAt) : null,
@@ -188,6 +195,7 @@ async function loadOrders(where: SQL, exec: Executor = db): Promise<OrderView[]>
       time: manilaClock(o.createdAt),
       channel: o.channel,
       grabRef: o.grabRef,
+      service: (o.service as ServiceType | null) ?? null,
       status: o.status,
       voidReason: o.voidReason,
       pickupTime: o.pickupAt ? manilaClock(o.pickupAt) : null,

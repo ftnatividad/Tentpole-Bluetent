@@ -1,0 +1,2 @@
+ALTER TABLE "sales_order" ADD COLUMN "service" text;--> statement-breakpoint
+ALTER TABLE "sales_order" ADD CONSTRAINT "sales_order_service" CHECK ("sales_order"."service" IS NULL OR ("sales_order"."channel" = 'store' AND "sales_order"."service" IN ('dine_in', 'take_out')));

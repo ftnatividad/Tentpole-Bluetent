@@ -6,6 +6,7 @@ import { PrinterBadge } from "@/components/PrinterBadge";
 import { businessDateOf, dayOfWeek, parseIsoDate } from "@/lib/business-date";
 import { formatPHP } from "@/lib/money";
 import { afterGrabCommission, GRAB_COMMISSION_PCT, CANCELLED_REASON, type DaySummary, type DayTotals, type OrderView } from "@/lib/orders";
+import { SERVICE_LABEL } from "@/lib/receipt/model";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -194,7 +195,7 @@ export function Orders() {
                         {o.channel === "grab" ? (
                           <span className="ml-2 rounded-full bg-grab-soft px-2.5 py-0.5 text-sm font-bold text-grab-ink">Grab {o.grabRef}</span>
                         ) : (
-                          <span className="ml-2 rounded-full bg-store-soft px-2.5 py-0.5 text-sm font-semibold text-store-ink">Store</span>
+                          <span className="ml-2 rounded-full bg-store-soft px-2.5 py-0.5 text-sm font-semibold text-store-ink">Store{o.service && ` · ${SERVICE_LABEL[o.service]}`}</span>
                         )}
                         {o.pickupTime && <span className="ml-2 text-sm">pick-up {o.pickupTime}</span>}
                       </span>

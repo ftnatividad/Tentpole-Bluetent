@@ -1,7 +1,7 @@
 import { formatDailyNumber } from "./business-date";
 import { sumCents, type Cents } from "./money";
 import type { Channel } from "./pricing";
-import type { ReceiptModel } from "./receipt/model";
+import type { ReceiptModel, ServiceType } from "./receipt/model";
 
 /** An order as the POS, Orders screen and receipts see it (shared by server and client). */
 export interface OrderView {
@@ -15,6 +15,8 @@ export interface OrderView {
   time: string;
   channel: Channel;
   grabRef: string | null;
+  /** Store orders: Dine-in / Take-out if the cashier ticked one. */
+  service: ServiceType | null;
   status: "placed" | "voided";
   voidReason: string | null;
   /** Manila "HH:MM" pre-order pick-up time. */
@@ -38,6 +40,7 @@ export function orderReceipt(o: OrderView, settings: { header: string[]; footer:
     showLogo: true,
     channel: o.channel,
     grabRef: o.grabRef,
+    service: o.channel === "store" ? o.service : null,
     orderNumber: formatDailyNumber(o.dailyNumber),
     date: o.businessDate,
     time: o.time,

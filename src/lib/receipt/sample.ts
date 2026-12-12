@@ -8,6 +8,7 @@ export function sampleReceipt(opts: { grab: boolean; date: string; time: string;
     showLogo: true,
     channel: opts.grab ? "grab" : "store",
     grabRef: opts.grab ? "GF-128" : null,
+    service: opts.grab ? null : "take_out",
     orderNumber: "007",
     date: opts.date,
     time: opts.time,

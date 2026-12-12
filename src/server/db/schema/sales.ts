@@ -18,6 +18,7 @@ export const salesOrder = pgTable(
     legacyStatus: text("legacy_status"), // Kyte 'pending'/'confirmed' kept verbatim
     channel: channelEnum("channel").notNull(),
     grabRef: text("grab_ref"), // 'GF-12345'
+    service: text("service"), // Store only, optional: 'dine_in' | 'take_out'
     status: orderStatusEnum("status").notNull().default("placed"),
     voidReason: text("void_reason"),
     voidedAt: timestamp("voided_at", { withTimezone: true }),
@@ -30,6 +31,7 @@ export const salesOrder = pgTable(
   (t) => [
     check("sales_order_grab_ref", sql`${t.channel} <> 'grab' OR ${t.source} <> 'app' OR ${t.grabRef} ~ '^GF-[0-9]{1,12}$'`),
     check("sales_order_store_no_ref", sql`${t.channel} = 'grab' OR ${t.grabRef} IS NULL`),
+    check("sales_order_service", sql`${t.service} IS NULL OR (${t.channel} = 'store' AND ${t.service} IN ('dine_in', 'take_out'))`),
     check("sales_order_app_number", sql`${t.source} <> 'app' OR ${t.dailyNumber} IS NOT NULL`),
     check(
       "sales_order_void",

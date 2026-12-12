@@ -53,6 +53,9 @@ Order is chosen so the POS is usable as early as possible (the old POS, Kyte, no
 - [x] Back office → **Analytics** (day/week/month/year, Store/Grab bars by hour/day/month, best sellers)
 - [x] Transactions = today only; "Back to Home" on the passcode screen when the back office asks for the admin passcode
 
+## v0.5.1 — Receipt revisions (2026-12-12)
+- [x] Receipt TOTAL double width + double height; optional Dine-in / Take-out (Store) printed where Grab shows GF-
+
 ## Phase 4 — Purchases & costing
 - [ ] Purchase entry (receipt and wet-market/no-receipt), merchant normalization, Business/Household tag
 - [ ] Unit conversion to g/mL/piece; edible yield %; effective ingredient cost with manual override
