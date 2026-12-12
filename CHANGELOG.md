@@ -2,11 +2,16 @@
 
 Every release of **Tentpole**, newest first.
 
-## 0.5.1 — 2026-12-12 · Receipt revisions
+## 0.5.1 — 2026-12-12 · Receipt and menu revisions
 ### Added
-- Store mode: optional **Dine-in / Take-out** choice on the POS, in the same spot as Grab's GF- number. When ticked it prints big at the top of the receipt (where Grab receipts show GF-); tap again to untick. Not ticked = receipt unchanged. Also shown in Transactions.
+- Store mode: optional **Dine-in / Take-out** choice on the POS, in the same spot as Grab's GF- number. When chosen (highlighted) it prints big at the top of the receipt (where Grab receipts show GF-); tap again to clear it. Not chosen = receipt unchanged. Also shown in Transactions.
+- **Extras** category on the POS (Store mode only): Extra Bacon ₱70, Extra Cheese ₱15, Extra Chili ₱20.
 ### Changed
 - The receipt **TOTAL** now prints double width and double height, so the amount is larger and spaced out (very large amounts move to their own line).
+- Dine-in / Take-out buttons are a plain highlight (no round tick mark).
+- Removed the "Screen may sleep… Auto-Lock → Never" hint from the POS, Kitchen and Printer screens.
+### Fixed
+- Grab prices for **BLT Burger** and **Chili Bacon Burger** were wrongly the same as Store: now Single ₱245, Double ₱445, Triple ₱635, Quadruple ₱820 (from 12 Dec 2026; orders already saved keep the price they were sold at).
 
 ## 0.5.0 — 2026-12-11
 ### Added

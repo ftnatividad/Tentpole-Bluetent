@@ -11,18 +11,18 @@ TLC,TLC,BG009,Active,105.0,135.0
 (D) TLC,Double TLC,BG010,Active,180.0,230.0
 (T) TLC,Triple TLC,BG011,Active,255.0,325.0
 (C) TLC,Quadruple TLC,BG012,Active,330.0,420.0
-BLT Burger,BLT Burger,BG013,Active,190.0,190.0
-(D) BLT Burger,Double BLT Burger,BG014,Active,350.0,350.0
-(T) BLT Burger,Triple BLT Burger,BG015,Active,500.0,500.0
-(C) BLT Burger,Quadruple BLT Burger,BG016,Active,650.0,650.0
+BLT Burger,BLT Burger,BG013,Active,190.0,245.0
+(D) BLT Burger,Double BLT Burger,BG014,Active,350.0,445.0
+(T) BLT Burger,Triple BLT Burger,BG015,Active,500.0,635.0
+(C) BLT Burger,Quadruple BLT Burger,BG016,Active,650.0,820.0
 Chili Burger,Chili Burger,BG017,Active,105.0,135.0
 (D) Chili Burger,Double Chili Burger,BG018,Active,180.0,230.0
 (T) Chili Burger,Triple Chili Burger,BG019,Active,255.0,325.0
 (C) Chili Burger,Quadruple Chili Burger,BG020,Active,330.0,420.0
-Chili Bacon Burger,Chili Bacon Burger,BG021,Active,190.0,190.0
-(D) Chili Bacon Burger,Double Chili Bacon Burger,BG022,Active,350.0,350.0
-(T) Chili Bacon Burger,Triple Chili Bacon Burger,BG023,Active,500.0,500.0
-(C) Chili Bacon Burger,Quadruple Chili Bacon Burger,BG024,Active,650.0,650.0
+Chili Bacon Burger,Chili Bacon Burger,BG021,Active,190.0,245.0
+(D) Chili Bacon Burger,Double Chili Bacon Burger,BG022,Active,350.0,445.0
+(T) Chili Bacon Burger,Triple Chili Bacon Burger,BG023,Active,500.0,635.0
+(C) Chili Bacon Burger,Quadruple Chili Bacon Burger,BG024,Active,650.0,820.0
 Bacon Fries,Bacon Fries,BG025,Discontinued,,
 (D) Bacon Fries,Double Bacon Fries,BG026,Discontinued,,
 (T) Bacon Fries,Triple Bacon Fries,BG027,Discontinued,,

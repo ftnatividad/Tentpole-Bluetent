@@ -99,7 +99,9 @@ export function Pos() {
   const grab = draft.channel === "grab";
   const grabRef = normalizeGrabRef(draft.grabDigits);
   const count = cartItemCount(draft.lines);
-  const activeCat = menu?.categories.find((c) => c.id === cat) ?? menu?.categories[0] ?? null;
+  // A category with nothing sold on the current channel is hidden (Extras are Store only).
+  const cats = (menu?.categories ?? []).filter((c) => c.items.some((i) => i.variants.some((v) => variantPrice(v, draft.channel) !== null)));
+  const activeCat = cats.find((c) => c.id === cat) ?? cats[0] ?? null;
 
   let changeCents: number | null = null;
   try {
@@ -240,7 +242,7 @@ export function Pos() {
           {menu && (
             <>
               <nav className="flex gap-2 overflow-x-auto px-3 pt-3 pb-1">
-                {menu.categories.map((c) => (
+                {cats.map((c) => (
                   <button
                     key={c.id}
                     onClick={() => setCat(c.id)}
@@ -333,11 +335,8 @@ export function Pos() {
                       role="radio"
                       aria-checked={on}
                       onClick={() => update((d) => ({ ...d, service: d.service === s ? null : s }))}
-                      className={`press flex h-12 items-center justify-center gap-2 rounded-xl text-lg font-bold ${on ? "bg-store text-white" : "bg-card text-ink"}`}
+                      className={`press flex h-12 items-center justify-center rounded-xl text-lg font-bold ${on ? "bg-store text-white" : "bg-card text-ink"}`}
                     >
-                      <span aria-hidden className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${on ? "border-white" : "border-slate-300"}`}>
-                        {on && <span className="h-2.5 w-2.5 rounded-full bg-white" />}
-                      </span>
                       {SERVICE_LABEL[s]}
                     </button>
                   );

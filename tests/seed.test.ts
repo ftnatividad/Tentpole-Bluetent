@@ -67,10 +67,10 @@ describe("seed plan from real /data", () => {
     expect(plan.variants.find((v) => v.productId === "BB008")?.displayName).toBe("Double Chick n' Fries");
   });
 
-  it("prices are hand-set, never derived (BLT Burger Grab = Store; BG003 Store 195 / Grab 250)", () => {
+  it("prices are hand-set, never derived (BLT Burger Store 190 / Grab 245 per owner fix 2026-12-12; BG003 Store 195 / Grab 250)", () => {
     const price = (id: string, ch: "store" | "grab") => plan.prices.find((p) => p.variantId === id && p.channel === ch)?.priceCents;
     expect(price("BG013", "store")).toBe(19000);
-    expect(price("BG013", "grab")).toBe(19000);
+    expect(price("BG013", "grab")).toBe(24500);
     expect(price("BG003", "store")).toBe(19500);
     expect(price("BG003", "grab")).toBe(25000);
     expect(price("BV016", "grab")).toBeUndefined();
